@@ -102,7 +102,8 @@ public class TeaRewritten : IEncounter
         var rngSeedString = configuration.GetEncounterSetting(RngSeedKey, string.Empty);
         int rngSeed = RandomUtilities.HashToRngSeed(rngSeedString);
 
-        if (GetEncounterSetting(FireTornadoKey))
+        mechanics.Add(mechanicFactory.Create<ThrottleMania>());
+        if (configuration.GetEncounterSetting(FireTornadoKey))
         {
             mechanics.Add(mechanicFactory.Create<FireTornado>());
         }
