@@ -214,17 +214,9 @@ public class WormholeSuperJump : Mechanic
     {
         if (!dynamo.IsValid() || !dynamo.TryGet(out Position center)) { return; }
 
-        var alexanderPrime = FindAlexanderPrime();
-        if (alexanderPrime != null)
-        {
-            VfxSpawn.SpawnActorVfx(DynamoAttackVfx, alexanderPrime, alexanderPrime);
-        }
-        else
-        {
-            attacks.Add(FakeActor.CreateInvalidModel(Stage)
-                .Set(new Position(center.Value))
-                .Set(new ActorVfx(DynamoAttackVfx)));
-        }
+        attacks.Add(FakeActor.CreateInvalidModel(Stage)
+            .Set(new Position(center.Value))
+            .Set(new ActorVfx(DynamoAttackVfx)));
         ResourceLoader.PlaySound(DynamoAttackSfx, 0);
 
         var player = Dalamud.ObjectTable.LocalPlayer;
@@ -530,6 +522,7 @@ public class WormholeSuperJump : Mechanic
     // Hysteria comes from the server
     private void ExplodeWormhole()
     {
+        if (!wormhole.IsValid()) { return; }
         if (!wormhole.TryGet(out Position wormholePosition)) { return; }
 
         var explosion = FakeActor.CreateInvalidModel(Stage)
