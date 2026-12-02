@@ -9,7 +9,7 @@ namespace RaidsRewritten.Scripts.Attacks.Omens;
 
 public class ProteanOmen: IEntity
 {
-    private const float Degrees = 30;
+    public const float Degrees = 30;
     public static bool IsInOmen(Entity omen, Vector3 position)
     {
         if (!omen.TryGet<Position>(out var p)) { return false; }

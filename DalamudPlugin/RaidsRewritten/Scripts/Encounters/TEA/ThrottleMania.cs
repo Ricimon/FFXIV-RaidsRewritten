@@ -4,8 +4,11 @@ using ECommons.DalamudServices;
 using ECommons.Hooks;
 using ECommons.Hooks.ActionEffectTypes;
 using Flecs.NET.Core;
+using RaidsRewritten.Scripts.Attacks;
 using RaidsRewritten.Scripts.Attacks.Omens;
 using RaidsRewritten.Scripts.Components;
+using RaidsRewritten.Scripts.Conditions;
+using RaidsRewritten.Spawn;
 using RaidsRewritten.Utility;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +22,8 @@ public class ThrottleMania : Mechanic
     private const uint LIQUID_RAGE_DATA_ID = 0x2C49;
 
     private const float PROTEAN_SCALE = 40;
-    private const float PROTEAN_DURATION_SECONDS = 5;
+    private const float PROTEAN_DURATION_SECONDS = 2;
+    private const string PROTEAN_ATTACK_VFX_PATH = "vfx/monster/gimmick/eff/alexthree_liquid_powerwave_c0c.avfx"
     private HashSet<Vector3> tornadoPositions = [];
 
     private readonly List<List<Entity>> attacks = [];
@@ -98,8 +102,14 @@ public class ThrottleMania : Mechanic
     public void ExecuteCone(Vector3 sourcePosition, Vector3 target, List<Entity> toDestruct)
     {
         var angle = MathUtilities.GetAbsoluteAngleFromSourceToTarget(sourcePosition, target);
+
+        var fakeActor = FakeActor.Create(this.World)
+            .Set(new Position(sourcePosition))
+            .Set(new Rotation)
         var delayedAction = DelayedAction.Create(this.World, () => Telegraph(sourcePosition, angle, toDestruct), 0);
         toDestruct.Add(delayedAction);
+
+
         delayedAction = DelayedAction.Create(this.World, () => Reset(toDestruct), 5);
         toDestruct.Add(delayedAction);
     }
@@ -115,6 +125,41 @@ public class ThrottleMania : Mechanic
         }
 
         var delayedAction = DelayedAction.Create(this.World, DestroyTelegraph, PROTEAN_DURATION_SECONDS);
+    }
+
+    void Protean(Vector3 proteanPosition, float proteanRotation, List<Entity> toDestruct)
+    {
+        if (this.EntityManager.TryCreateEntity<Fan>(out var proteanAoE))
+        {
+            void OnHit(Entity e)
+            {
+                var player = this.Dalamud.ObjectTable.LocalPlayer;
+                if (player == null || player.IsDead) { return; }
+                if (player.HasTranscendance())
+                {
+                    DelayedAction.Create(e.CsWorld(), () =>
+                    {
+                        this.VfxSpawn.PlayInvulnerabilityEffect(player);
+                    }, 0.15f);
+                }
+                else
+                {
+                    DelayedAction.Create(e.CsWorld(), () =>
+                    {
+                        Knockback.ApplyToTarget(e, Vector3.Transform(new Vector3(1, 0, 0), Quaternion.CreateFromYawPitchRoll(proteanRotation, 0f, 0f)), 3.0f, true);
+                        Heavy.ApplyToTarget(e, 15.0f, true, false);
+                    }, 0.0f);
+                }
+            }
+
+            proteanAoE.Set(new Position(proteanPosition))
+                        .Set(new Rotation(proteanRotation))
+                        .Set(new Scale(new Vector3(PROTEAN_SCALE)))
+                        .Set(new Fan.Component(OnHit, 30));
+            toDestruct.Add(proteanAoE);
+
+            var delayedAction = DelayedAction.Create(this.World, () => )
+        }
     }
 
     private bool SpawnOmen<T>(out Entity Omen, Vector3 startPosition, float rotation, List<Entity> toDestruct)
