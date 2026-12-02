@@ -98,7 +98,7 @@ pub fn create_mechanic(entity: EntityView<'_>) -> EntityView<'_> {
         stun_duration: 10.0,
         knockback_duration: 10.0,
         // Second stage wormhole, keep in sync with WormholeScale on the client
-        wormhole_radius: 3.75,
+        wormhole_radius: 5.75,
         hysteria_duration: 15.0,
         hysteria_redirection_interval: 5.0,
         wormhole_position: ARENA_CENTER + WORMHOLE_DISTANCE * wormhole_direction,
