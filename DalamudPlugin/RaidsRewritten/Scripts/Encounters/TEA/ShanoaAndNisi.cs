@@ -264,7 +264,7 @@ public class ShanoaAndNisi : Mechanic
             var action1 = DelayedAction.Create(Stage, () =>
             {
                 var nisiTowerPosition = towerPositions.SafeSelect(towerPositionsIndex);
-                var rotation = MathUtilities.VectorToRotation((nisiTowerPosition - arenaMiddle).ToVector2());
+                //var rotation = MathUtilities.VectorToRotation((nisiTowerPosition - arenaMiddle).ToVector2());
                 NetworkClient.SendAsync(new Message
                 {
                     action = Message.Action.StartMechanic,
@@ -275,7 +275,7 @@ public class ShanoaAndNisi : Mechanic
                         worldPositionX = arenaMiddle.X,
                         worldPositionY = arenaMiddle.Y,
                         worldPositionZ = arenaMiddle.Z,
-                        rotation = rotation,
+                        rotation = 0, // Harder version; encourage using P1 tornado positions to determine 2nd tower position
                         extraData = "1",
                     }
                 }).SafeFireAndForget();
