@@ -65,7 +65,7 @@ public class TeaRewritten : IEncounter
             { ChakramBallsKey, true },
             { IcePlusKey, true },
             { MoreChakramsKey, true },
-            { SuperJumpPlusKey, true },
+            //{ SuperJumpPlusKey, true },
             { GearBeamKey, true },
             { ScrewdriverKey, true },
             { JWaveSpreadsKey, true },
@@ -82,7 +82,7 @@ public class TeaRewritten : IEncounter
             HawkTowerKey,
             ShanoaParkKey,
             NisiTowersKey,
-            SuperJumpPlusKey,
+            //SuperJumpPlusKey,
             ScrewdriverKey,
             JWaveSpreadsKey,
             WormholeSuperJumpKey,
@@ -167,10 +167,10 @@ public class TeaRewritten : IEncounter
             moreChakrams.RngSeed = rngSeed;
             mechanics.Add(moreChakrams);
         }
-        if (GetEncounterSetting(SuperJumpPlusKey))
-        {
-            mechanics.Add(mechanicFactory.Create<SuperJumpPlus>());
-        }
+        //if (GetEncounterSetting(SuperJumpPlusKey))
+        //{
+        //    mechanics.Add(mechanicFactory.Create<SuperJumpPlus>());
+        //}
         if (GetEncounterSetting(GearBeamKey))
         {
             var gearBeam = mechanicFactory.Create<GearBeams>();
@@ -398,18 +398,18 @@ public class TeaRewritten : IEncounter
             RefreshMechanics();
         }
 
-        bool superJumpPlus = GetEncounterSetting(SuperJumpPlusKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
-        {
-            if (ImGui.Checkbox("Super Super Jump", ref superJumpPlus))
-            {
-                configuration.EncounterSettings[SuperJumpPlusKey] =
-                    superJumpPlus ? bool.TrueString : bool.FalseString;
-                configuration.Save();
-                RefreshMechanics();
-            }
-        }
-        ServerRequiredTooltip();
+        //bool superJumpPlus = GetEncounterSetting(SuperJumpPlusKey);
+        //using (ImRaii.Disabled(!networkClient.IsConnected))
+        //{
+        //    if (ImGui.Checkbox("Super Super Jump", ref superJumpPlus))
+        //    {
+        //        configuration.EncounterSettings[SuperJumpPlusKey] =
+        //            superJumpPlus ? bool.TrueString : bool.FalseString;
+        //        configuration.Save();
+        //        RefreshMechanics();
+        //    }
+        //}
+        //ServerRequiredTooltip();
 
         bool gearBeam = GetEncounterSetting(GearBeamKey);
         if (ImGui.Checkbox("Gear Weal", ref gearBeam))

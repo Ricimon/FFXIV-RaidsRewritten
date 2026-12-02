@@ -91,7 +91,7 @@ public class Screwdriver : Mechanic
                     });
 
                     // Create the attack if it doesn't yet exist
-                    if (!screwAttack.IsValid())
+                    if (!screwAttack.IsValid() && rotationState > 0)
                     {
                         using var q2 = World.Query<Player.Component, Player.ContentId>();
                         var target = q2.Find((ref pc, ref contentId) => pc.PlayerCharacter != null && contentId.Value == targetContentId);
