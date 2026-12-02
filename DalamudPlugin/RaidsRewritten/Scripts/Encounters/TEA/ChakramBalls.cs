@@ -83,7 +83,7 @@ public class ChakramBalls : Mechanic
     {
         if (newObject == null) { return; }
         if (newObject.BaseId != STEAM_CHAKRAM_BASE_ID) { return; }
-        if (ballsSpawned > maxBalls) { return; }
+        if (ballsSpawned >= maxBalls) { return; }
         
         //Comparing to make sure every client's math is based off the same Chakram
         if (chakramsSpawned < 1)
