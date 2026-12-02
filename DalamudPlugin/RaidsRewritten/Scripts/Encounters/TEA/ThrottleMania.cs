@@ -23,7 +23,7 @@ public class ThrottleMania : Mechanic
 
     private const float PROTEAN_SCALE = 40;
     private const float PROTEAN_DURATION_SECONDS = 2;
-    private const string PROTEAN_ATTACK_VFX_PATH = "vfx/monster/gimmick/eff/alexthree_liquid_powerwave_c0c.avfx"
+    private const string PROTEAN_ATTACK_VFX_PATH = "vfx/monster/gimmick/eff/alexthree_liquid_powerwave_c0c.avfx";
     private HashSet<Vector3> tornadoPositions = [];
 
     private readonly List<List<Entity>> attacks = [];
@@ -103,12 +103,19 @@ public class ThrottleMania : Mechanic
     {
         var angle = MathUtilities.GetAbsoluteAngleFromSourceToTarget(sourcePosition, target);
 
-        var fakeActor = FakeActor.Create(this.World)
+        var fakeActor = FakeActor.CreateInvalidModel(this.World)
             .Set(new Position(sourcePosition))
-            .Set(new Rotation)
+            .Set(new Rotation(angle));
+        toDestruct.Add(fakeActor);
+
         var delayedAction = DelayedAction.Create(this.World, () => Telegraph(sourcePosition, angle, toDestruct), 0);
         toDestruct.Add(delayedAction);
 
+        delayedAction = DelayedAction.Create(this.Stage, () =>
+            Protean(fakeActor, sourcePosition, angle, toDestruct),
+            PROTEAN_DURATION_SECONDS
+        );
+        toDestruct.Add(delayedAction);
 
         delayedAction = DelayedAction.Create(this.World, () => Reset(toDestruct), 5);
         toDestruct.Add(delayedAction);
@@ -127,7 +134,7 @@ public class ThrottleMania : Mechanic
         var delayedAction = DelayedAction.Create(this.World, DestroyTelegraph, PROTEAN_DURATION_SECONDS);
     }
 
-    void Protean(Vector3 proteanPosition, float proteanRotation, List<Entity> toDestruct)
+    void Protean(Entity fakeActor, Vector3 proteanPosition, float proteanRotation, List<Entity> toDestruct)
     {
         if (this.EntityManager.TryCreateEntity<Fan>(out var proteanAoE))
         {
@@ -158,7 +165,8 @@ public class ThrottleMania : Mechanic
                         .Set(new Fan.Component(OnHit, 30));
             toDestruct.Add(proteanAoE);
 
-            var delayedAction = DelayedAction.Create(this.World, () => )
+            var delayedAction = DelayedAction.Create(this.Stage, () => fakeActor.Set(new ActorVfx(PROTEAN_ATTACK_VFX_PATH)), 0.15f);
+            toDestruct.Add(delayedAction);
         }
     }
 
