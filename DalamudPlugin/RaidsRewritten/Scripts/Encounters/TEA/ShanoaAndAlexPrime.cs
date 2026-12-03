@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Globalization;
 using System.Numerics;
 using AsyncAwaitBestPractices;
 using Dalamud.Game.ClientState.Objects.Types;
@@ -127,7 +128,7 @@ public class ShanoaAndAlexPrime : Mechanic
                     if (string.IsNullOrEmpty(payload.extraData)) { return; }
                     var arguments = payload.extraData.Split(',');
                     if (arguments.Length < 2) { return; }
-                    if (!byte.TryParse(arguments[1], out var totalMarkersAbsorbed)) { return; }
+                    if (!byte.TryParse(arguments[1], CultureInfo.InvariantCulture, out var totalMarkersAbsorbed)) { return; }
                     if (totalMarkersAbsorbed >= 8 ||
                         (ShanoaPark?.OverrideAllMarkersAbsorbed ?? false))
                     {

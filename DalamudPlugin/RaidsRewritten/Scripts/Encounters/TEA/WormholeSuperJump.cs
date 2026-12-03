@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Numerics;
 using AsyncAwaitBestPractices;
 using Dalamud.Game.ClientState.Objects.Types;
@@ -308,13 +309,13 @@ public class WormholeSuperJump : Mechanic
         if (string.IsNullOrEmpty(payload.extraData)) { return; }
         var arguments = payload.extraData.Split(',');
         if (arguments.Length < 7) { return; }
-        if (!int.TryParse(arguments[0], out var phase)) { return; }
-        if (!float.TryParse(arguments[1], out var wormholeX)) { return; }
-        if (!float.TryParse(arguments[2], out var wormholeZ)) { return; }
-        if (!float.TryParse(arguments[3], out var exitWormholeX)) { return; }
-        if (!float.TryParse(arguments[4], out var exitWormholeZ)) { return; }
-        if (!int.TryParse(arguments[5], out var usedWormhole)) { return; }
-        if (!float.TryParse(arguments[6], out var apocalypticRayDuration)) { return; }
+        if (!int.TryParse(arguments[0], CultureInfo.InvariantCulture, out var phase)) { return; }
+        if (!float.TryParse(arguments[1], CultureInfo.InvariantCulture, out var wormholeX)) { return; }
+        if (!float.TryParse(arguments[2], CultureInfo.InvariantCulture, out var wormholeZ)) { return; }
+        if (!float.TryParse(arguments[3], CultureInfo.InvariantCulture, out var exitWormholeX)) { return; }
+        if (!float.TryParse(arguments[4], CultureInfo.InvariantCulture, out var exitWormholeZ)) { return; }
+        if (!int.TryParse(arguments[5], CultureInfo.InvariantCulture, out var usedWormhole)) { return; }
+        if (!float.TryParse(arguments[6], CultureInfo.InvariantCulture, out var apocalypticRayDuration)) { return; }
 
         var position = new Vector3(
             payload.worldPositionX ?? default,

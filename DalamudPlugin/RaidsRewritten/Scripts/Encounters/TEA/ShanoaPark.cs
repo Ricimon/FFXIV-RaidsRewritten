@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using AsyncAwaitBestPractices;
@@ -261,7 +262,7 @@ public class ShanoaPark : Mechanic, IShanoaPark
                     int mode = 0;
                     if (!string.IsNullOrEmpty(payload.extraData))
                     {
-                        _ = int.TryParse(payload.extraData, out mode);
+                        _ = int.TryParse(payload.extraData, CultureInfo.InvariantCulture, out mode);
                     }
                     this.shanoa.SafeDestruct();
                     if (EntityManager.TryCreateEntity<Shanoa>(out var shanoa))
@@ -293,8 +294,8 @@ public class ShanoaPark : Mechanic, IShanoaPark
                     if (string.IsNullOrEmpty(payload.extraData)) { return; }
                     var arguments = payload.extraData.Split(',');
                     if (arguments.Length < 2) { return; }
-                    if (!byte.TryParse(arguments[0], out var availableMarkersFlags)) { return; }
-                    if (!float.TryParse(arguments[1], out var duration)) { return; }
+                    if (!byte.TryParse(arguments[0], CultureInfo.InvariantCulture, out var availableMarkersFlags)) { return; }
+                    if (!float.TryParse(arguments[1], CultureInfo.InvariantCulture, out var duration)) { return; }
                     ShowGuidanceMarkers(availableMarkersFlags, duration);
                 }
                 break;
@@ -316,8 +317,8 @@ public class ShanoaPark : Mechanic, IShanoaPark
                     {
                         var arguments = payload.extraData.Split(',');
                         if (arguments.Length >= 2 &&
-                            float.TryParse(arguments[0], out var movementSpeed) &&
-                            float.TryParse(arguments[1], out var rotationSpeed))
+                            float.TryParse(arguments[0], CultureInfo.InvariantCulture, out var movementSpeed) &&
+                            float.TryParse(arguments[1], CultureInfo.InvariantCulture, out var rotationSpeed))
                         {
                             shanoa.Set(new Shanoa.Component(movementSpeed, rotationSpeed));
                         }
@@ -338,8 +339,8 @@ public class ShanoaPark : Mechanic, IShanoaPark
                         var arguments = payload.extraData.Split(',');
                         if (arguments.Length >= 2)
                         {
-                            _ = float.TryParse(arguments[0], out movementSpeed);
-                            _ = float.TryParse(arguments[1], out rotationSpeed);
+                            _ = float.TryParse(arguments[0], CultureInfo.InvariantCulture, out movementSpeed);
+                            _ = float.TryParse(arguments[1], CultureInfo.InvariantCulture, out rotationSpeed);
                         }
                     }
 
@@ -402,8 +403,8 @@ public class ShanoaPark : Mechanic, IShanoaPark
                     if (string.IsNullOrEmpty(payload.extraData)) { return; }
                     var arguments = payload.extraData.Split(',');
                     if (arguments.Length < 2) { return; }
-                    if (!byte.TryParse(arguments[0], out var markerId)) { return; }
-                    if (!byte.TryParse(arguments[1], out var totalMarkersAbsorbed)) { return; }
+                    if (!byte.TryParse(arguments[0], CultureInfo.InvariantCulture, out var markerId)) { return; }
+                    if (!byte.TryParse(arguments[1], CultureInfo.InvariantCulture, out var totalMarkersAbsorbed)) { return; }
                     if (!TryGetMarkerPosition(markerId, out var markerPosition)) { return; }
                     if (!shanoa.IsValid()) { return; }
                     if (shanoa.TryGet(out Model shanoaModel))

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using AsyncAwaitBestPractices;
@@ -325,7 +326,7 @@ public class ShanoaAndNisi : Mechanic
             case (int)NetworkMechanicCommand.TeaUpdateShanoaNisiStatus:
                 {
                     if (string.IsNullOrEmpty(payload.extraData)) { return; }
-                    if (!byte.TryParse(payload.extraData, out var rawNisi)) { return; }
+                    if (!byte.TryParse(payload.extraData, CultureInfo.InvariantCulture, out var rawNisi)) { return; }
                     var nisi = (NisiTowerOmen.Nisi)rawNisi;
                     using var q = World.Query<Shanoa.Component>();
                     q.Each((Entity e, ref Shanoa.Component shanoa) =>
@@ -363,9 +364,9 @@ public class ShanoaAndNisi : Mechanic
                     if (string.IsNullOrEmpty(payload.extraData)) { return; }
                     var arguments = payload.extraData.Split(',');
                     if (arguments.Length < 3) { return; }
-                    if (!BigInteger.TryParse(arguments[0], out var vfxId)) { return; }
-                    if (!byte.TryParse(arguments[1], out var rawNisi)) { return; }
-                    if (!int.TryParse(arguments[2], out var inTowerCount)) { return; }
+                    if (!BigInteger.TryParse(arguments[0], CultureInfo.InvariantCulture, out var vfxId)) { return; }
+                    if (!byte.TryParse(arguments[1], CultureInfo.InvariantCulture, out var rawNisi)) { return; }
+                    if (!int.TryParse(arguments[2], CultureInfo.InvariantCulture, out var inTowerCount)) { return; }
                     var position = new Vector3(payload.worldPositionX ?? default, payload.worldPositionY ?? default, payload.worldPositionZ ?? default);
                     var rotation = payload.rotation ?? default;
                     var nisi = (NisiTowerOmen.Nisi)rawNisi;

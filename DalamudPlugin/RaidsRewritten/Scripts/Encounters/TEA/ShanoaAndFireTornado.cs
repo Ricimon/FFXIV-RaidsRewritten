@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Globalization;
 using AsyncAwaitBestPractices;
 using Dalamud.Game.ClientState.Objects.Types;
 using ECommons.Hooks;
@@ -83,8 +84,8 @@ public class ShanoaAndFireTornado : Mechanic
                     if (string.IsNullOrEmpty(payload.extraData)) { return; }
                     var arguments = payload.extraData.Split(',');
                     if (arguments.Length < 2) { return; }
-                    if (!float.TryParse(arguments[0], out var omenDuration)) { return; }
-                    if (!float.TryParse(arguments[1], out var distanceThreshold)) { return; }
+                    if (!float.TryParse(arguments[0], CultureInfo.InvariantCulture, out var omenDuration)) { return; }
+                    if (!float.TryParse(arguments[1], CultureInfo.InvariantCulture, out var distanceThreshold)) { return; }
 
                     using var q1 = World.Query<Shanoa.Component>();
                     var shanoa = q1.First();

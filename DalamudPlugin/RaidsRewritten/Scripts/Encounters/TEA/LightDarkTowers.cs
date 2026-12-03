@@ -150,7 +150,7 @@ public class LightDarkTowers : Mechanic
                 {
                     var arguments = payload.extraData.Split(',');
                     if (arguments.Length < 2) { return; }
-                    if (!BigInteger.TryParse(arguments[0], out var vfxId)) { return; }
+                    if (!BigInteger.TryParse(arguments[0], CultureInfo.InvariantCulture, out var vfxId)) { return; }
                     var towerVfx = arguments[1];
                     if (!GameUtilities.IsValidVfxPath(towerVfx)) { return; }
 

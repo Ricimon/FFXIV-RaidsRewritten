@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using AsyncAwaitBestPractices;
 using Dalamud.Game.ClientState.Objects.Types;
 using ECommons.GameFunctions;
@@ -68,10 +69,10 @@ public class Screwdriver : Mechanic
                     if (string.IsNullOrEmpty(payload.extraData)) { return; }
                     var arguments = payload.extraData.Split(',');
                     if (arguments.Length < 4) { return; }
-                    if (!ulong.TryParse(arguments[0], out var targetContentId)) { return; }
-                    if (!int.TryParse(arguments[1], out var direction)) { return; }
-                    if (!int.TryParse(arguments[2], out var rotationState)) { return; }
-                    if (!ulong.TryParse(arguments[3], out var linkedToContentId)) { return; }
+                    if (!ulong.TryParse(arguments[0], CultureInfo.InvariantCulture, out var targetContentId)) { return; }
+                    if (!int.TryParse(arguments[1], CultureInfo.InvariantCulture, out var direction)) { return; }
+                    if (!int.TryParse(arguments[2], CultureInfo.InvariantCulture, out var rotationState)) { return; }
+                    if (!ulong.TryParse(arguments[3], CultureInfo.InvariantCulture, out var linkedToContentId)) { return; }
                     // rotationState
                     // 3 = 3-bar
                     // 2 = 2-bar
