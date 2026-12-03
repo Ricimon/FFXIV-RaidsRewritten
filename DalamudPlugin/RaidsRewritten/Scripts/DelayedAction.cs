@@ -51,7 +51,6 @@ public class DelayedAction(ILogger logger) : ISystem
     /// immediate mode, suspending any deferrals and modifying components/entities at the moment of execution.
     /// See https://www.flecs.dev/flecs/md_docs_2Systems.html#immediate-systems for more information
     /// </summary>
-    /// <param name="delay">In seconds</param>
     public static Entity Create(World world, Action action, int delayFrames, bool immediate = false)
     {
         var entity = world.Entity().Set(new Component(action, 0, delayFrames));
@@ -67,7 +66,6 @@ public class DelayedAction(ILogger logger) : ISystem
     /// immediate mode, suspending any deferrals and modifying components/entities at the moment of execution.
     /// See https://www.flecs.dev/flecs/md_docs_2Systems.html#immediate-systems for more information
     /// </summary>
-    /// <param name="delay">In seconds</param>
     public static Entity Create(World world, IterDelegate action, int delayFrames, bool immediate = false)
     {
         var entity = world.Entity().Set(new IterComponent(action, 0, delayFrames));

@@ -55,6 +55,19 @@ public class TankbusterAftershock : Mechanic
                 VfxDelaySeconds = 0.05f,
                 StatusDelaySeconds = 0.15f
             }
+        },
+        // T5 plummet (for testing)
+        {
+            1240, new AftershockData
+            {
+                TelegraphDegrees = 120,
+                TelegraphScale = 10f,
+                OmenVisibleSeconds = 0.5f,
+                VfxPath = "vfx/monster/m0389/eff/m389sp_05c0n.avfx",
+                DelaySeconds = 0.8f,
+                VfxDelaySeconds = 0.05f,
+                StatusDelaySeconds = 0.15f
+            }
         }
     };
 
@@ -138,7 +151,7 @@ public class TankbusterAftershock : Mechanic
         ToDestruct.Add(delayedAction);
 
         // cleanup
-        delayedAction = DelayedAction.Create(this.Stage, () => Reset(ToDestruct), 5);
+        delayedAction = DelayedAction.Create(this.Stage, () => Reset(ToDestruct), 5.0f);
         ToDestruct.Add(delayedAction);
     }
 
