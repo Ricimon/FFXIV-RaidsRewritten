@@ -96,7 +96,7 @@ public class UcobRewritten : IEncounter
 
     public void RefreshMechanics()
     {
-        foreach(var mechanic in this.mechanics)
+        foreach (var mechanic in this.mechanics)
         {
             mechanic.Reset();
         }
@@ -178,7 +178,7 @@ public class UcobRewritten : IEncounter
 
             this.mechanics.Add(junctionCoils);
         }
-        
+
         // Meme mechanics
 
         if (configuration.GetEncounterSetting(PermanentTwistersKey, this.defaultBoolSettings[PermanentTwistersKey]))
@@ -206,7 +206,7 @@ public class UcobRewritten : IEncounter
 
     public void Unload()
     {
-        foreach(var mechanic in this.mechanics)
+        foreach (var mechanic in this.mechanics)
         {
             mechanic.Reset();
         }
@@ -260,7 +260,7 @@ public class UcobRewritten : IEncounter
             ImGui.Text("Blind prog mode, mechanic names hidden");
 
             var intendedDifficultyActive = true;
-            foreach(var setting in defaultBoolSettings)
+            foreach (var setting in defaultBoolSettings)
             {
                 if (configuration.GetEncounterSetting(setting.Key, setting.Value) != setting.Value)
                 {
@@ -432,7 +432,7 @@ public class UcobRewritten : IEncounter
             }
             RefreshMechanics();
         }
-        
+
         using (ImRaii.PushIndent())
         using (ImRaii.Disabled(!temperatureControl))
         {
@@ -507,7 +507,7 @@ public class UcobRewritten : IEncounter
 
     private bool IsAtLeastIntendedFightSettingsApplied()
     {
-        foreach(var setting in this.defaultBoolSettings)
+        foreach (var setting in defaultBoolSettings)
         {
             if (setting.Value &&
                 !configuration.GetEncounterSetting(setting.Key, setting.Value))
@@ -515,7 +515,7 @@ public class UcobRewritten : IEncounter
                 return false;
             }
         }
-        foreach(var setting in this.defaultIntSettings)
+        foreach (var setting in defaultIntSettings)
         {
             if (configuration.GetEncounterSetting(setting.Key, setting.Value) < setting.Value)
             {
@@ -527,14 +527,14 @@ public class UcobRewritten : IEncounter
 
     private void ApplyIntendedFightSettings()
     {
-        foreach(var setting in this.defaultBoolSettings)
+        foreach (var setting in defaultBoolSettings)
         {
-            configuration.EncounterSettings[setting.Key] = setting.Value.ToString();
+            configuration.EncounterSettings.Remove(setting.Key);
         }
 
-        foreach(var setting in this.defaultIntSettings)
+        foreach (var setting in defaultIntSettings)
         {
-            configuration.EncounterSettings[setting.Key] = setting.Value.ToString();
+            configuration.EncounterSettings.Remove(setting.Key);
         }
 
         configuration.Save();
@@ -543,7 +543,7 @@ public class UcobRewritten : IEncounter
 
     private void DisableEverything()
     {
-        foreach(var setting in this.defaultBoolSettings)
+        foreach (var setting in defaultBoolSettings)
         {
             configuration.EncounterSettings[setting.Key] = bool.FalseString;
         }

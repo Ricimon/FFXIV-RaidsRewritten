@@ -122,8 +122,8 @@ public sealed class NetworkClientSystem(DalamudServices dalamud, NetworkClient n
 
     private void RunPartySync()
     {
-        if (!networkClient.IsConnected ||
-            !dalamud.PlayerState.IsLoaded)
+        var player = dalamud.ObjectTable.LocalPlayer;
+        if (!networkClient.IsConnected || player == null)
         {
             syncedPartyId = null;
             return;
@@ -138,7 +138,7 @@ public sealed class NetworkClientSystem(DalamudServices dalamud, NetworkClient n
             }
         }
 
-        var playerName = dalamud.PlayerState.CharacterName;
+        var playerName = player.Name.TextValue;
         var playerInitials = new StringBuilder();
         foreach (var match in Regex.EnumerateMatches(playerName, @"\w+"))
         {
@@ -155,9 +155,9 @@ public sealed class NetworkClientSystem(DalamudServices dalamud, NetworkClient n
             action = Message.Action.UpdatePlayer,
             updatePlayer = new Message.UpdatePlayerPayload
             {
-                contentId = dalamud.PlayerState.ContentId,
+                contentId = player.GetContentId(),
                 name = playerInitials.ToString(),
-                role = GetRole(dalamud.PlayerState.ClassJob.Value.JobType),
+                role = GetRole(player.ClassJob.Value.JobType),
                 party = configuration.UseCustomPartyId ? configuration.CustomPartyId : CalculatePartyHash(),
             },
         };

@@ -96,17 +96,17 @@ public sealed class Player(DalamudServices dalamud, PlayerManager playerManager,
             {
                 var playerEntity = it.Entity(i);
 
-                if (dalamud.PlayerState.IsLoaded)
+                var player = dalamud.ObjectTable.LocalPlayer;
+                component.PlayerCharacter = player;
+                if (player != null)
                 {
-                    playerEntity.Set(new ContentId(dalamud.PlayerState.ContentId));
+                    playerEntity.Set(new ContentId(player.GetContentId()));
                 }
                 else
                 {
                     playerEntity.Remove<ContentId>();
                 }
 
-                var player = dalamud.ObjectTable.LocalPlayer;
-                component.PlayerCharacter = player;
                 if (configuration.EverythingDisabled || player == null || player.IsDead)
                 {
                     playerEntity.Children(c =>
