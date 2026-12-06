@@ -141,6 +141,7 @@ public class TeaRewritten : IEncounter
                 mechanics.Add(shanoaAndNisi);
             }
             var shanoaAndAlexPrime = mechanicFactory.Create<ShanoaAndAlexPrime>();
+            shanoaAndAlexPrime.RngSeed = rngSeed;
             shanoaAndAlexPrime.ShanoaPark = shanoaPark;
             mechanics.Add(shanoaAndAlexPrime);
         }

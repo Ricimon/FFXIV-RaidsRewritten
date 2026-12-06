@@ -19,6 +19,7 @@ using RaidsRewritten.Scripts.Attacks.Omens;
 using RaidsRewritten.Scripts.Components;
 using RaidsRewritten.Scripts.Conditions;
 using RaidsRewritten.Scripts.Models;
+using RaidsRewritten.Spawn;
 using RaidsRewritten.Utility;
 
 namespace RaidsRewritten.UI.View;
@@ -976,6 +977,49 @@ public partial class MainWindow
                             var rotationDirection = random.Next(2) == 0 ? Screw.Direction.Clockwise : Screw.Direction.Counterclockwise;
                             screw.Set(new Screw.Component(true, rotationDirection, target));
                             screw.Add<Screw.ClientControlled>();
+                        }
+                    }
+                }
+
+                if (ImGui.Button("SirenDynamo"))
+                {
+                    var player = this.dalamud.ObjectTable.LocalPlayer;
+                    if (player != null)
+                    {
+                        if (this.entityManager.TryCreateEntity<SirenDynamo>(out var dynamo))
+                        {
+                            dynamo
+                                .Set(new SirenDynamo.Component((e) =>
+                                    {
+                                        if (player.HasTranscendance())
+                                        {
+                                            vfxSpawn.PlayInvulnerabilityEffect(player);
+                                        }
+                                        else
+                                        {
+                                            commonQueries.LocalPlayerQuery.Each((Entity player, ref Player.Component _) =>
+                                            {
+                                                DamageDown.ApplyToTarget(player, 5.0f);
+                                            });
+                                        }
+                                    }))
+                                .Set(new Position(player.Position))
+                                .Set(new Rotation(player.Rotation));
+                        }
+                    }
+                }
+                SameLineIfFits("TrineSurround");
+                if (ImGui.Button("TrineSurround"))
+                {
+                    var player = this.dalamud.ObjectTable.LocalPlayer;
+                    if (player != null)
+                    {
+                        if (this.entityManager.TryCreateEntity<TrineSurround>(out var trineSurround))
+                        {
+                            trineSurround
+                                //.Set(new TrineSurround.Component(3, 3, (1, 1)))
+                                .Set(new TrineSurround.Component(1, 1, (0, 0)))
+                                .Set(new Position(player.Position));
                         }
                     }
                 }

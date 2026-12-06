@@ -120,6 +120,7 @@ public class PluginModule : NinjectModule
         Bind<IEntity, ISystem>().To<RollingBall>();
         Bind<IEntity, ISystem>().To<Fan>();
         Bind<IEntity, ISystem>().To<Circle>();
+        Bind<IEntity, ISystem>().To<Donut>();
         Bind<IEntity, ISystem>().To<Scripts.Attacks.LightningCorridor>();
         Bind<IEntity, ISystem>().To<Exaflare>();
         Bind<IEntity, ISystem>().To<ExaflareRow>();
@@ -143,6 +144,8 @@ public class PluginModule : NinjectModule
         Bind<ISystem>().To<FireTornadoEntity.Cone>();
         Bind<IEntity, ISystem>().To<GearBeam>();
         Bind<IEntity, ISystem>().To<Screw>();
+        Bind<IEntity, ISystem>().To<TrineSurround>();
+        Bind<IEntity, ISystem>().To<SirenDynamo>();
 
         // Systems
         Bind<ISystem>().To<Player>();

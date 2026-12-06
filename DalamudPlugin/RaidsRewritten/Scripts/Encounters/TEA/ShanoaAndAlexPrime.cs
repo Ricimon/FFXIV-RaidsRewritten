@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using AsyncAwaitBestPractices;
@@ -13,6 +14,7 @@ namespace RaidsRewritten.Scripts.Encounters.TEA;
 
 public class ShanoaAndAlexPrime : Mechanic
 {
+    public int RngSeed { get; set; }
     public IShanoaPark? ShanoaPark { get; set; }
 
     private const uint SummonAlexanderActionId = 19029;
@@ -137,5 +139,15 @@ public class ShanoaAndAlexPrime : Mechanic
                 }
                 break;
         }
+    }
+
+    private void DynamoAttack()
+    {
+        var seed = RngSeed;
+        unchecked
+        {
+            seed += 0xA138;
+        }
+        var random = new Random(seed);
     }
 }
