@@ -10,4 +10,6 @@ public interface IShanoaPark
     Entity Shanoa { get; }
 
     void AttackMarkers(string mechanicName);
+
+    void DebugUseSomeGuidanceMarker();
 }

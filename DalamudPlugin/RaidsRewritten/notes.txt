@@ -220,6 +220,15 @@ Place pet reticle: vfx/common/eff/gt_sommon0f.avfx (static)
 Place attack reticle: vfx/common/eff/gl_target1.avfx (static)
 Place attack reticle (unavailable): vfx/common/eff/gl_target2.avfx (static)
 
+A marker: vfx/common/eff/fld_mark_a0f.avfx (static)
+B marker: vfx/common/eff/fld_mark_b0f.avfx (static)
+C marker: vfx/common/eff/fld_mark_c0f.avfx (static)
+D marker: vfx/common/eff/fld_mark_d0f.avfx (static)
+1 marker: vfx/common/eff/fld_mark_10f.avfx (static)
+2 marker: vfx/common/eff/fld_mark_20f.avfx (static)
+3 marker: vfx/common/eff/fld_mark_30f.avfx (static)
+4 marker: vfx/common/eff/fld_mark_40f.avfx (static)
+
 Tethers
 Purple tether: vfx/channeling/eff/chn_dark001f.avfx (actor, source & target)
 White tether: vfx/channeling/eff/chn_light01f.avfx (actor, source & target)

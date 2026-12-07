@@ -509,6 +509,58 @@ public class ShanoaPark : Mechanic, IShanoaPark
         attacks.Add(action);
     }
 
+    /// <summary>
+    /// For debugging
+    /// </summary>
+    public void DebugUseSomeGuidanceMarker()
+    {
+        if (availableGuidanceMarkers.Count > 0)
+        {
+            int markerId = -1;
+            Vector3 markerPosition = default;
+            unsafe
+            {
+                var markers = MarkingController.Instance()->FieldMarkers;
+                for (var i = markers.Length - 1; i >= 0; i--)
+                {
+                    var marker = markers[i];
+                    if (marker.Active && availableGuidanceMarkers.Contains(i))
+                    {
+                        markerId = i;
+                        markerPosition = marker.Position;
+                        markerPosition.Y = arenaMiddle.Y; // in case markers are illegally placed
+                        break;
+                    }
+                }
+            }
+
+            if (markerId >= 0)
+            {
+                // calculate target rotation
+                float rotation = 0;
+                if (shanoa.IsValid() && shanoa.TryGet(out Position shanoaPosition))
+                {
+                    rotation = MathUtilities.VectorToRotation((markerPosition - shanoaPosition.Value).ToVector2());
+                }
+
+                NetworkClient.SendAsync(new Message
+                {
+                    action = Message.Action.StartMechanic,
+                    startMechanic = new Message.StartMechanicPayload
+                    {
+                        requestId = System.Guid.NewGuid().ToString(),
+                        mechanicId = (uint)NetworkMechanic.TeaMoveShanoa,
+                        worldPositionX = markerPosition.X,
+                        worldPositionY = markerPosition.Y,
+                        worldPositionZ = markerPosition.Z,
+                        rotation = rotation,
+                        extraData = markerId.ToString(),
+                    }
+                }).SafeFireAndForget();
+            }
+        }
+    }
+
     private unsafe void ShowGuidanceMarkers(byte availableMarkersFlags, float duration)
     {
         ClearGuidanceEntities();

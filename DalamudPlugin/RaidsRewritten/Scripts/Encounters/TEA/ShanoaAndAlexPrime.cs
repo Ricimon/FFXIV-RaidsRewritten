@@ -6,8 +6,14 @@ using AsyncAwaitBestPractices;
 using Dalamud.Game.ClientState.Objects.Types;
 using ECommons.Hooks;
 using ECommons.Hooks.ActionEffectTypes;
+using ECommons.MathHelpers;
 using Flecs.NET.Core;
 using RaidsRewritten.Network;
+using RaidsRewritten.Scripts.Attacks;
+using RaidsRewritten.Scripts.Components;
+using RaidsRewritten.Scripts.Conditions;
+using RaidsRewritten.Scripts.Models;
+using RaidsRewritten.Spawn;
 using RaidsRewritten.Utility;
 
 namespace RaidsRewritten.Scripts.Encounters.TEA;
@@ -117,7 +123,8 @@ public class ShanoaAndAlexPrime : Mechanic
         else if (source.BaseId == AlexanderPrimeBaseId &&
             command == 15) // command 15 seems to be canceled Divine Judgment
         {
-
+            var action = DelayedAction.Create(Stage, DynamoAttack, 4.0f);
+            attacks.Add(action);
         }
     }
 
@@ -127,21 +134,81 @@ public class ShanoaAndAlexPrime : Mechanic
         {
             case (int)NetworkMechanicCommand.TeaShanoaAbsorbsMarker:
                 {
+                    if (ShanoaPark == null) { return; }
                     if (string.IsNullOrEmpty(payload.extraData)) { return; }
                     var arguments = payload.extraData.Split(',');
                     if (arguments.Length < 2) { return; }
                     if (!byte.TryParse(arguments[1], CultureInfo.InvariantCulture, out var totalMarkersAbsorbed)) { return; }
-                    if (totalMarkersAbsorbed >= 8 ||
-                        (ShanoaPark?.OverrideAllMarkersAbsorbed ?? false))
+                    if (totalMarkersAbsorbed >= 8 || ShanoaPark.OverrideAllMarkersAbsorbed)
                     {
-                        // do something cool
+                        // At this point, Shanoa can be purely controlled by the client
+                        var action1 = DelayedAction.Create(Stage, () =>
+                        {
+                            var shanoa = ShanoaPark.Shanoa;
+                            if (!shanoa.IsValid()) { return; }
+                            if (shanoa.TryGet(out Position position))
+                            {
+                                var targetPosition = arenaMiddle + 2.0f * Vector3.UnitZ;
+                                var rotation = MathUtilities.VectorToRotation((targetPosition - position.Value).ToVector2());
+                                shanoa
+                                    .Set(new Shanoa.TargetPosition(targetPosition))
+                                    .Set(new Shanoa.TargetRotation(rotation));
+
+                                PollForShanoaIdle(shanoa, () =>
+                                {
+                                    shanoa.Set(new Shanoa.TargetRotation(MathF.PI));
+
+                                    var action2 = DelayedAction.Create(Stage, () =>
+                                    {
+                                        shanoa.Set(new OneTimeModelTimeline(Shanoa.AttackAnimationId));
+                                    }, 1.0f);
+                                    attacks.Add(action2);
+
+                                    var action3 = DelayedAction.Create(Stage, () =>
+                                    {
+                                        var waymark = Stage.Entity()
+                                            .Set(new StaticVfx("vfx/common/eff/fld_mark_a0f.avfx"))
+                                            .Set(new Position(GetDynamoPosition()))
+                                            .Set(new Rotation(0))
+                                            .Set(new Scale(Vector3.One));
+                                        attacks.Add(waymark);
+                                    }, 1.25f);
+                                    attacks.Add(action3);
+                                });
+                            }
+                        }, 3.5f);
+                        attacks.Add(action1);
                     }
                 }
                 break;
         }
     }
 
-    private void DynamoAttack()
+    public override void DebugSimulate()
+    {
+        ShanoaPark?.OverrideAllMarkersAbsorbed = true;
+        ShanoaPark?.DebugUseSomeGuidanceMarker();
+        //DynamoAttack();
+    }
+
+    private void PollForShanoaIdle(Entity shanoa, Action onIdleFound)
+    {
+        var pollInterval = 0.2f;
+        var action = DelayedAction.Create(Stage, () =>
+        {
+            if (!shanoa.IsValid()) { return; }
+            if (shanoa.Has<Shanoa.TargetPosition>() || shanoa.Has<Shanoa.TargetRotation>())
+            {
+                PollForShanoaIdle(shanoa, onIdleFound);
+                return;
+            }
+
+            onIdleFound();
+        }, pollInterval);
+        attacks.Add(action);
+    }
+
+    private Vector3 GetDynamoPosition()
     {
         var seed = RngSeed;
         unchecked
@@ -149,5 +216,36 @@ public class ShanoaAndAlexPrime : Mechanic
             seed += 0xA138;
         }
         var random = new Random(seed);
+
+        var maxRadius = 8.0f;
+        var angle = random.NextSingle() * 2f * MathF.PI;
+        var radius = MathF.Sqrt(random.NextSingle()) * maxRadius;
+        return arenaMiddle + radius * MathUtilities.RotationToUnitVector(angle).ToVector3(arenaMiddle.Y);
+    }
+
+    private void DynamoAttack()
+    {
+        if (EntityManager.TryCreateEntity<SirenDynamo>(out var sirenDynamo))
+        {
+            sirenDynamo
+                .Set(new SirenDynamo.Component((e) =>
+                    {
+                        var player = Dalamud.ObjectTable.LocalPlayer;
+                        if (player != null && !player.IsDead)
+                        {
+                            if (player.HasTranscendance())
+                            {
+                                VfxSpawn.PlayInvulnerabilityEffect(player);
+                            }
+                            else
+                            {
+                                Hysteria.ApplyToTarget(e, 15.0f, 5.0f);
+                                DamageDown.ApplyToTarget(e, 60.0f);
+                            }
+                        }
+                    }))
+                .Set(new Position(GetDynamoPosition()))
+                .Set(new Rotation(0));
+        }
     }
 }

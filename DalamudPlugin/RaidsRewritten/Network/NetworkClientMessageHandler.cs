@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using Flecs.NET.Bindings;
@@ -35,7 +36,7 @@ public sealed class NetworkClientMessageHandler(
 
     public void OnConnect()
     {
-        if (!encounterManager.Value.InCombat)
+        if (!encounterManager.Value.InCombat || dalamud.Condition[ConditionFlag.DutyRecorderPlayback])
         {
             encounterManager.Value.ActiveEncounter?.RefreshMechanics();
         }
@@ -43,7 +44,7 @@ public sealed class NetworkClientMessageHandler(
 
     public void OnDisconnect()
     {
-        if (!encounterManager.Value.InCombat)
+        if (!encounterManager.Value.InCombat || dalamud.Condition[ConditionFlag.DutyRecorderPlayback])
         {
             encounterManager.Value.ActiveEncounter?.RefreshMechanics();
         }

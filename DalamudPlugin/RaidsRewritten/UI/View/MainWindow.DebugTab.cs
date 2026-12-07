@@ -991,16 +991,14 @@ public partial class MainWindow
                             dynamo
                                 .Set(new SirenDynamo.Component((e) =>
                                     {
+                                        if (player.IsDead) { return; }
                                         if (player.HasTranscendance())
                                         {
                                             vfxSpawn.PlayInvulnerabilityEffect(player);
                                         }
                                         else
                                         {
-                                            commonQueries.LocalPlayerQuery.Each((Entity player, ref Player.Component _) =>
-                                            {
-                                                DamageDown.ApplyToTarget(player, 5.0f);
-                                            });
+                                            DamageDown.ApplyToTarget(e, 5.0f);
                                         }
                                     }))
                                 .Set(new Position(player.Position))
