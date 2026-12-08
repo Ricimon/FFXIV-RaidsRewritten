@@ -29,3 +29,6 @@ public record struct InheritAnimations(IPlayerCharacter? Character);
 public record struct ModelHeight(float Value);
 
 public record struct ChatBubble(string Text, float PlayDuration = 3);
+
+// Only hooked up for Player characters
+public record struct ModelOverride(int Id, float DrawOffsetY = 0, float Scale = 1);

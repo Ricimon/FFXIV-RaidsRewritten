@@ -16,7 +16,6 @@ namespace RaidsRewritten.Scripts.Systems;
 
 public unsafe class PlayerModelSystem(Configuration configuration, ILogger logger) : ISystem
 {
-    private record struct ModelOverride(int Id);
     private record struct Redraw(bool IsInvisible = false);
 
     private readonly Configuration configuration = configuration;
@@ -92,9 +91,8 @@ public unsafe class PlayerModelSystem(Configuration configuration, ILogger logge
                 playerEntity.Set(new Flattened.FallingOff(status.OriginalZ, status.OriginalRotation));
                 e.Stage().CsWorld().Entity()
                     .Set(new ActorVfx("vfx/common/eff/toad_smk0f.avfx"))
-                    .Set(new Scale(new System.Numerics.Vector3(1.5f)))
+                    .Set(new Scale(new Vector3(1.5f)))
                     .ChildOf(playerEntity);
-
             });
 
         world.System<Flattened.FallingOff, Player.Component>()
@@ -128,39 +126,6 @@ public unsafe class PlayerModelSystem(Configuration configuration, ILogger logge
                 e.Remove<Flattened.FallingOff>();
             });
 
-        world.Observer()
-            .With<EpicHero.Component>()
-            .Event(Ecs.OnAdd)
-            .Each((Entity e) =>
-            {
-                e.Set(new ModelOverride(735)); // gorilla
-            });
-
-        world.Observer<Player.Component>()
-            .With<FatedHero.Component>()
-            .TermAt(0).Up()
-            .Event(Ecs.OnAdd)
-            .Each((Entity e, ref Player.Component player) =>
-            {
-                e.Set(new ModelOverride(39)); // bird
-                if (player.PlayerCharacter != null)
-                {
-                    player.PlayerCharacter.Native()->DrawOffset = new(0, 1.0f, 0);
-                }
-            });
-
-        world.Observer<Player.Component>()
-            .With<FatedHero.Component>()
-            .TermAt(0).Up()
-            .Event(Ecs.OnRemove)
-            .Each((Entity e, ref Player.Component player) =>
-            {
-                if (player.PlayerCharacter != null)
-                {
-                    player.PlayerCharacter.Native()->DrawOffset = default;
-                }
-            });
-
         world.Observer<ModelOverride>()
             .With<Player.Component>().Up().Filter()
             .Event(Ecs.OnSet)
@@ -173,11 +138,27 @@ public unsafe class PlayerModelSystem(Configuration configuration, ILogger logge
                 if (TryGetModelContainer(player.PlayerCharacter, out var modelContainer))
                 {
                     modelContainer->ModelCharaId = modelOverride.Id;
+                    player.PlayerCharacter!.Native()->Scale = modelOverride.Scale;
 
                     it.Stage().Entity()
                         .Set(new ActorVfx("vfx/common/eff/toad_smk0f.avfx"))
                         .ChildOf(playerEntity);
                     playerEntity.Set(new Redraw());
+                }
+            });
+
+        world.System<ModelOverride, Player.Component>()
+            .TermAt(1).Up()
+            .Each((ref ModelOverride modelOverride, ref Player.Component player) =>
+            {
+                if (player.PlayerCharacter == null) { return; }
+                if (player.PlayerCharacter.IsDead)
+                {
+                    player.PlayerCharacter.Native()->DrawOffset = default;
+                }
+                else
+                {
+                    player.PlayerCharacter.Native()->DrawOffset = new(0, modelOverride.DrawOffsetY, 0);
                 }
             });
 
@@ -189,12 +170,14 @@ public unsafe class PlayerModelSystem(Configuration configuration, ILogger logge
                 var playerEntity = e.Parent();
 
                 var overrideId = 0;
+                var overrideDrawOffset = Vector3.Zero;
                 // Look for other model overrides
                 e.Children(child =>
                 {
                     if (child != e && child.TryGet<ModelOverride>(out var mo))
                     {
                         overrideId = mo.Id;
+                        overrideDrawOffset = new(0, mo.DrawOffsetY, 0);
                     }
                 });
 
@@ -203,6 +186,9 @@ public unsafe class PlayerModelSystem(Configuration configuration, ILogger logge
                     modelContainer->ModelCharaId != overrideId)
                 {
                     modelContainer->ModelCharaId = overrideId;
+                    player.PlayerCharacter!.Native()->DrawOffset = overrideDrawOffset;
+                    player.PlayerCharacter!.Native()->Scale = 1;
+
                     if (!configuration.EverythingDisabled)
                     {
                         world.Entity()

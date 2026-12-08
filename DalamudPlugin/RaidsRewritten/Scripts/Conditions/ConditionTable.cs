@@ -24,6 +24,7 @@ public class ConditionTable
         public const int DamageDown = 62;
         public const int UmbralTilt = 3576;
         public const int AstralTilt = 3577;
+        public const int Transfiguration = 0x75A95; // 481941
     }
     
     public class IconToReplace

@@ -266,6 +266,33 @@ public partial class MainWindow
                     Blind.ApplyToTarget(e, 5.0f);
                 });
             }
+            SameLineIfFits("T (Shanoa)");
+            if (ImGui.Button("T (Shanoa)"))
+            {
+                commonQueries.LocalPlayerQuery.Each((Entity e, ref Player.Component pc) =>
+                {
+                    Transfiguration.ApplyToTarget(e, Transfiguration.Model.Shanoa, 5.0f);
+                });
+            }
+            if (debug)
+            {
+                SameLineIfFits("T (Gorilla)");
+                if (ImGui.Button("T (Gorilla)"))
+                {
+                    commonQueries.LocalPlayerQuery.Each((Entity e, ref Player.Component pc) =>
+                    {
+                        Transfiguration.ApplyToTarget(e, Transfiguration.Model.Gorilla, float.PositiveInfinity);
+                    });
+                }
+                SameLineIfFits("T (Bird)");
+                if (ImGui.Button("T (Bird)"))
+                {
+                    commonQueries.LocalPlayerQuery.Each((Entity e, ref Player.Component pc) =>
+                    {
+                        Transfiguration.ApplyToTarget(e, Transfiguration.Model.Bird, float.PositiveInfinity);
+                    });
+                }
+            }
 
             ImGui.Text("Apply to random party member");
             if (ImGui.Button("Bind##BindOther"))
