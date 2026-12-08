@@ -142,20 +142,11 @@ public unsafe class PlayerModelSystem(Configuration configuration, ILogger logge
             .Event(Ecs.OnAdd)
             .Each((Entity e, ref Player.Component player) =>
             {
-                //e.Set(new ModelOverride(39)); // bird
-                if (!TryGetDrawObject(player.PlayerCharacter, out var drawObject)) { return; }
-
-                e
-                    .Set(new Model(39))
-                    .Set(new UniformScale(1))
-                    .Set(new FollowDrawObject((nint)drawObject, new(0, -0.3f, 0)))
-                    .Set(new InheritAnimations(player.PlayerCharacter))
-                    .Add<SkipFade>();
-
-                FakeActor.CreateInvalidModel(e.CsWorld())
-                    .Set(new Position(player.PlayerCharacter!.Position))
-                    .Set(new Rotation(player.PlayerCharacter!.Rotation))
-                    .Set(new ActorVfx("vfx/common/eff/toad_smk0f.avfx"));
+                e.Set(new ModelOverride(39)); // bird
+                if (player.PlayerCharacter != null)
+                {
+                    player.PlayerCharacter.Native()->DrawOffset = new(0, 1.0f, 0);
+                }
             });
 
         world.Observer<Player.Component>()
@@ -164,30 +155,10 @@ public unsafe class PlayerModelSystem(Configuration configuration, ILogger logge
             .Event(Ecs.OnRemove)
             .Each((Entity e, ref Player.Component player) =>
             {
-                if (!TryGetDrawObject(player.PlayerCharacter, out var drawObject)) { return; }
-                drawObject->Scale = FFXIVClientStructs.FFXIV.Common.Math.Vector3.One;
-
-                var playerEntity = e.Parent();
-                while (playerEntity.IsValid())
+                if (player.PlayerCharacter != null)
                 {
-                    if (playerEntity.TryGet<Player.Component>(out var _))
-                    {
-                        e.CsWorld().Entity()
-                            .Set(new ActorVfx("vfx/common/eff/toad_smk0f.avfx"))
-                            .ChildOf(playerEntity);
-                        break;
-                    }
-                    playerEntity = playerEntity.Parent();
+                    player.PlayerCharacter.Native()->DrawOffset = default;
                 }
-            });
-
-        world.System<Model, Player.Component>()
-            .With<FatedHero.Component>()
-            .TermAt(1).Up()
-            .Each((Entity e, ref Model model, ref Player.Component player) =>
-            {
-                if (!TryGetDrawObject(player.PlayerCharacter, out var drawObject)) { return; }
-                drawObject->Scale = new(0.01f, 0.01f, 0.01f);
             });
 
         world.Observer<ModelOverride>()
@@ -207,8 +178,6 @@ public unsafe class PlayerModelSystem(Configuration configuration, ILogger logge
                         .Set(new ActorVfx("vfx/common/eff/toad_smk0f.avfx"))
                         .ChildOf(playerEntity);
                     playerEntity.Set(new Redraw());
-
-                    player.PlayerCharacter!.Native()->DrawOffset = new(0, 5.0f, 0);
                 }
             });
 
@@ -241,8 +210,6 @@ public unsafe class PlayerModelSystem(Configuration configuration, ILogger logge
                             .ChildOf(playerEntity);
                     }
                     playerEntity.Set(new Redraw());
-
-                    player.PlayerCharacter!.Native()->DrawOffset = default;
                 }
             });
 
@@ -263,16 +230,6 @@ public unsafe class PlayerModelSystem(Configuration configuration, ILogger logge
                     }
                 }
             });
-    }
-
-    private bool TryGetDrawObject(IGameObject? gameObject, out FFXIVClientStructs.FFXIV.Client.Graphics.Scene.DrawObject* drawObject)
-    {
-        drawObject = null;
-        if (gameObject == null) { return false; }
-        var go = gameObject.Native();
-        if (go == null) { return false; }
-        drawObject = go->DrawObject;
-        return drawObject != null;
     }
 
     private bool TryGetModelContainer(IBattleChara? battleChara, out ModelContainer* modelContainer)
