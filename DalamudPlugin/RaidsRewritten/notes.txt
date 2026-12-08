@@ -190,6 +190,9 @@ HP equalization Deep Blue: vfx/monster/m0982/eff/m0982sp006t0c.avfx (actor)
 HP equalization Red Hot: vfx/monster/m0982/eff/m0982sp005c0c.avfx (actor, source & target)
 HP equalization Red Hot: vfx/monster/m0982/eff/m0982sp005t0c.avfx (actor)
 
+DMU
+Earth crystal: bg/ex2/05_zon_z3/common/vfx/eff/b3795sol01_y1.avfx (static)
+
 Third Board of the Unbroken
 Siren piece dynamo omen: vfx/omen/eff/gl_sircle_5003bf.avfx (static), 3y radius, 43 scale
 Siren piece dynamo attack: vfx/monster/m0069/eff/m0069sp_14c0y2.avfx (actor) & vfx/monster/m0069/eff/m0069sp_14c1y2.avfx (actor)
