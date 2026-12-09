@@ -1,4 +1,4 @@
-﻿using System;
+﻿using System.Collections.Generic;
 using Flecs.NET.Core;
 
 namespace RaidsRewritten.Utility;
@@ -81,14 +81,26 @@ public static class FlecsExtensions
         return ret;
     }
 
-    public static void DestructChildEntity<T>(this Entity entity) where T : struct
+    public static void DestructChildEntity<T>(this Entity entity, bool immediate = false) where T : struct
     {
+        var toDestruct = new List<Entity>();
         entity.Children(child =>
         {
             if (child.Has<T>())
             {
-                child.Stage().Destruct();
+                toDestruct.Add(child);
             }
         });
+        foreach (var td in toDestruct)
+        {
+            if (immediate)
+            {
+                td.Destruct();
+            }
+            else
+            {
+                td.Stage().Destruct();
+            }
+        }
     }
 }

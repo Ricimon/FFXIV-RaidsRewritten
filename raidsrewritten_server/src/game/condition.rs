@@ -36,6 +36,7 @@ pub enum Condition {
     DamageDown = 12,
     UmbralTilt = 13,
     AstralTilt = 14,
+    Hallucinating = 15,
 }
 
 pub fn create_systems(world: &World) {

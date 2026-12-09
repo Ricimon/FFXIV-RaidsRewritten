@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System.Collections.Generic;
+using System.Numerics;
 using Flecs.NET.Core;
 using RaidsRewritten.Game;
 using RaidsRewritten.Scripts.Components;
@@ -36,6 +37,21 @@ public class Hallucinating : ISystem
         DelayedAction.Create(target.Stage().CsWorld(), (ref Iter it) =>
         {
             var world = it.Stage();
+
+            // Remove previous instance as its Transfiguration component must also be removed with it.
+            var toDestruct = new List<Entity>();
+            target.Children(child =>
+            {
+                if (child.Has<Component>())
+                {
+                    // Avoid the falloff flytext on a replacement operation like this
+                    var toRemoveFrom = new List<Entity>();
+                    child.Children(Ecs.DependsOn, child2 => { toRemoveFrom.Add(child2); });
+                    foreach(var trf in toRemoveFrom) { trf.Remove<FlyText>(); }
+                    toDestruct.Add(child);
+                }
+            });
+            foreach (var td in toDestruct) { td.Destruct(); }
 
             var condition = Condition.ApplyToTarget(target, "Hallucinating", duration, id, extendDuration, overrideExistingDuration, isClientControlled);
 

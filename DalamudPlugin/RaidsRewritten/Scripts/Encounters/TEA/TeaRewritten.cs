@@ -230,6 +230,11 @@ public class TeaRewritten : IEncounter
 
     public void DrawConfig()
     {
+        var debug = false;
+#if DEBUG
+        debug = true;
+#endif
+
         networkClientUi.DrawConfig();
         ImGui.Spacing();
 
@@ -303,7 +308,7 @@ public class TeaRewritten : IEncounter
         }
 
         bool fireTornado = GetEncounterSetting(FireTornadoKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
             if (ImGui.Checkbox("Fire Tornado", ref fireTornado))
             {
@@ -334,7 +339,7 @@ public class TeaRewritten : IEncounter
         }
 
         bool hawkTower = GetEncounterSetting(HawkTowerKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
             if (ImGui.Checkbox("Hawk Tuawer (tower)", ref hawkTower))
             {
@@ -356,7 +361,7 @@ public class TeaRewritten : IEncounter
         }
 
         bool shanoaPark = GetEncounterSetting(ShanoaParkKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
             if (ImGui.Checkbox("Shanoa Park", ref shanoaPark))
             {
@@ -369,7 +374,7 @@ public class TeaRewritten : IEncounter
         ServerRequiredTooltip();
 
         bool nisiTowers = GetEncounterSetting(NisiTowersKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
             if (ImGui.Checkbox("Nisi Towers", ref nisiTowers))
             {
@@ -418,7 +423,7 @@ public class TeaRewritten : IEncounter
         }
 
         bool screwdriver = GetEncounterSetting(ScrewdriverKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
             if (ImGui.Checkbox("Screwdriver", ref screwdriver))
             {
@@ -431,7 +436,7 @@ public class TeaRewritten : IEncounter
         ServerRequiredTooltip();
 
         bool animalFarm = GetEncounterSetting(AnimalFarmKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
             if (ImGui.Checkbox("Animal Farm", ref animalFarm))
             {
@@ -444,7 +449,7 @@ public class TeaRewritten : IEncounter
         ServerRequiredTooltip();
 
         bool jWaveSpreads = GetEncounterSetting(JWaveSpreadsKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
             if (ImGui.Checkbox("JS-Waves", ref jWaveSpreads))
             {
@@ -457,9 +462,9 @@ public class TeaRewritten : IEncounter
         ServerRequiredTooltip();
 
         bool wormholeSuperJump = GetEncounterSetting(WormholeSuperJumpKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
-            if (ImGui.Checkbox("Wormhole Super Jump", ref wormholeSuperJump))
+            if (ImGui.Checkbox("Actual Wormholes", ref wormholeSuperJump))
             {
                 configuration.EncounterSettings[WormholeSuperJumpKey] =
                     wormholeSuperJump ? bool.TrueString : bool.FalseString;
@@ -470,9 +475,9 @@ public class TeaRewritten : IEncounter
         ServerRequiredTooltip();
 
         bool lightDarkTowers = GetEncounterSetting(LightDarkTowersKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
-            if (ImGui.Checkbox("Light/Dark Towers", ref lightDarkTowers))
+            if (ImGui.Checkbox("Tilted Towers", ref lightDarkTowers))
             {
                 configuration.EncounterSettings[LightDarkTowersKey] =
                     lightDarkTowers ? bool.TrueString : bool.FalseString;
@@ -486,7 +491,7 @@ public class TeaRewritten : IEncounter
         ImGui.Text("Scrapped Mechanics");
 
         bool superJumpPlus = GetEncounterSetting(SuperJumpPlusKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected))
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
             if (ImGui.Checkbox("Super Super Jump", ref superJumpPlus))
             {
@@ -508,7 +513,12 @@ public class TeaRewritten : IEncounter
 
     private bool GetEncounterSetting(string key)
     {
-        if (networkedMechanics.Contains(key))
+        var debug = false;
+#if DEBUG
+        debug = true;
+#endif
+
+        if (networkedMechanics.Contains(key) && !debug)
         {
             return configuration.GetEncounterSetting(key, defaultBoolSettings[key]) &&
                 networkClient.IsConnected;
