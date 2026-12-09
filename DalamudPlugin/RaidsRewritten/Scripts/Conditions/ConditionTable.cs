@@ -26,6 +26,7 @@ public class ConditionTable
         public const int AstralTilt = 3577;
         public const int Transfiguration = 0x75A95; // 481941
         public const int Hallucinating = 0x8A11; // 35345
+        public const int HallucinatingTransfiguration = 0x8A12; // 35346
     }
     
     public class IconToReplace

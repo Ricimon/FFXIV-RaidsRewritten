@@ -85,7 +85,7 @@ public class Hallucinating : ISystem
 
                 if (targetPlayer.IsValid() && !targetPlayer.HasChild<Transfiguration.Component>())
                 {
-                    Transfiguration.ApplyToTarget(targetPlayer, component.TransfigurationModel, float.PositiveInfinity);
+                    Transfiguration.ApplyToTarget(targetPlayer, component.TransfigurationModel, float.PositiveInfinity, ConditionTable.Id.HallucinatingTransfiguration);
                 }
             });
 
@@ -104,8 +104,8 @@ public class Hallucinating : ISystem
                     targetPlayer.Children(child =>
                     {
                         if (child.Has<Transfiguration.Component>() &&
-                            child.TryGet(out ModelOverride mo) &&
-                            mo.Id == component.TransfigurationModel)
+                            child.TryGet(out Condition.Id id) &&
+                            id.Value == ConditionTable.Id.HallucinatingTransfiguration)
                         {
                             child.Stage().Destruct();
                         }
