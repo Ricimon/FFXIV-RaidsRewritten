@@ -318,6 +318,10 @@ public sealed class NetworkClientMessageHandler(
                                 case Message.Condition.UmbralTilt:
                                     UmbralTilt.ApplyToTarget(playerEntity, c.timeRemaining, c.id, overrideExistingDuration: true, isClientControlled: false);
                                     break;
+                                case Message.Condition.Hallucinating:
+                                    // Another player's hallucinating doesn't need target and model info
+                                    Hallucinating.ApplyToTarget(playerEntity, 1, 0, c.timeRemaining, c.id, overrideExistingDuration: true, isClientControlled: false);
+                                    break;
                             }
                         }
                     }

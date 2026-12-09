@@ -60,6 +60,7 @@ public struct Message
         DamageDown = 12,
         UmbralTilt = 13,
         AstralTilt = 14,
+        Hallucinating = 15,
     }
 
     // To server ============

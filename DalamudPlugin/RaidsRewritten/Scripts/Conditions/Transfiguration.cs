@@ -14,6 +14,8 @@ public class Transfiguration
         public const int Shanoa = 438;
     }
 
+    public struct Component;
+
     private static readonly Dictionary<int, (float YOffset, float Scale)> ModelOverrideConfig = new()
     {
         { 39,  (1.0f, 1.0f) }, // Bird
@@ -55,6 +57,7 @@ public class Transfiguration
 
             condition
                 .Set(new ModelOverride(modelOverrideId, yOffset, scale))
+                .Add<Component>()
                 .Add<Condition.IgnoreOnDeath>()
                 .Add<Condition.StatusEnfeeblement>();
         }, 0, true).ChildOf(target);

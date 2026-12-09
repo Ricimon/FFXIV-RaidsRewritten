@@ -168,6 +168,7 @@ public class PluginModule : NinjectModule
         Bind<ISystem>().To<Temperature>();
         Bind<ISystem>().To<Paralysis>();
         Bind<ISystem>().To<Hysteria>();
+        Bind<ISystem>().To<Hallucinating>();
 
         // Logging
         Bind<ILogger>().To<DalamudLogger>();

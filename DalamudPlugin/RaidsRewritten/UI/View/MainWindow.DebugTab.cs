@@ -242,6 +242,14 @@ public partial class MainWindow
                     DamageDown.ApplyToTarget(e, 5.0f);
                 });
             }
+            SameLineIfFits("Hallucinating");
+            if (ImGui.Button("Hallucinating"))
+            {
+                commonQueries.LocalPlayerQuery.Each((Entity e, ref Player.Component pc) =>
+                {
+                    Hallucinating.ApplyToTarget(e, pc.PlayerCharacter?.GetContentId() ?? 1, Transfiguration.Model.Shanoa, 5.0f);
+                });
+            }
             SameLineIfFits("Heavy (e)");
             if (ImGui.Button("Heavy (e)"))
             {

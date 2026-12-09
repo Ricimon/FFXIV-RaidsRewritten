@@ -30,6 +30,7 @@ public class TeaRewritten : IEncounter
     private string SuperJumpPlusKey => $"{Name}.SuperJumpPlus";
     private string GearBeamKey => $"{Name}.GearBeam";
     private string ScrewdriverKey => $"{Name}.Screwdriver";
+    private string AnimalFarmKey => $"{Name}.AnimalFarm";
     private string JWaveSpreadsKey => $"{Name}.JWaveSpreads";
     private string WormholeSuperJumpKey => $"{Name}.WormholeSuperJump";
     private string LightDarkTowersKey => $"{Name}.LightDarkTowers";
@@ -68,6 +69,7 @@ public class TeaRewritten : IEncounter
             { SuperJumpPlusKey, false },
             { GearBeamKey, true },
             { ScrewdriverKey, true },
+            { AnimalFarmKey, true },
             { JWaveSpreadsKey, true },
             { WormholeSuperJumpKey, true },
             { LightDarkTowersKey, true },
@@ -84,6 +86,7 @@ public class TeaRewritten : IEncounter
             NisiTowersKey,
             SuperJumpPlusKey,
             ScrewdriverKey,
+            AnimalFarmKey,
             JWaveSpreadsKey,
             WormholeSuperJumpKey,
             LightDarkTowersKey,
@@ -183,6 +186,12 @@ public class TeaRewritten : IEncounter
             var screwdriver = mechanicFactory.Create<Screwdriver>();
             screwdriver.RngSeed = rngSeed;
             mechanics.Add(screwdriver);
+        }
+        if (GetEncounterSetting(AnimalFarmKey))
+        {
+            var animalFarm = mechanicFactory.Create<AnimalFarm>();
+            animalFarm.RngSeed = rngSeed;
+            mechanics.Add(animalFarm);
         }
         if (GetEncounterSetting(JWaveSpreadsKey))
         {
@@ -415,6 +424,19 @@ public class TeaRewritten : IEncounter
             {
                 configuration.EncounterSettings[ScrewdriverKey] =
                     screwdriver ? bool.TrueString : bool.FalseString;
+                configuration.Save();
+                RefreshMechanics();
+            }
+        }
+        ServerRequiredTooltip();
+
+        bool animalFarm = GetEncounterSetting(AnimalFarmKey);
+        using (ImRaii.Disabled(!networkClient.IsConnected))
+        {
+            if (ImGui.Checkbox("Animal Farm", ref animalFarm))
+            {
+                configuration.EncounterSettings[AnimalFarmKey] =
+                    animalFarm ? bool.TrueString : bool.FalseString;
                 configuration.Save();
                 RefreshMechanics();
             }
