@@ -100,6 +100,7 @@ public partial class MainWindow
             if (ImGui.Button("Clear All Models"))
             {
                 this.Stage.DeleteWith<Model>();
+                this.Stage.DeleteWith<Prop>();
             }
         }
 
@@ -1398,6 +1399,28 @@ public partial class MainWindow
                             bolt.Set(new Position(player.Position))
                                 .Set(new Rotation(player.Rotation));
                         }
+                    }
+                }
+                SameLineIfFits("Bananas");
+                if (ImGui.Button("Bananas"))
+                {
+                    var player = this.dalamud.ObjectTable.LocalPlayer;
+                    if (player != null)
+                    {
+                        var rotation = Quaternion.CreateFromYawPitchRoll(player.Rotation, 0.45f * MathF.PI, 0);
+                        Stage.Entity()
+                            .Set(new Prop(new()
+                            {
+                                WeaponModelId =
+                                {
+                                    Id = 9001,
+                                    Type = 97,
+                                    Variant = 1,
+                                },
+                            }))
+                            .Set(new Position(player.Position + 0.7f * Vector3.UnitY))
+                            .Set(new FullRotation(rotation))
+                            .Set(new Scale(Vector3.One));
                     }
                 }
 

@@ -155,6 +155,7 @@ public class PluginModule : NinjectModule
         Bind<ISystem>().To<VfxSystem>();
         Bind<ISystem>().To<OmenSystem>();
         Bind<ISystem, IDalamudHook>().To<ModelSystem>().InSingletonScope();
+        Bind<ISystem>().To<PropSystem>().InSingletonScope();
         Bind<ISystem>().To<FileReplacementSystem>();
         Bind<ISystem>().To<InputSystem>();
         Bind<ISystem>().To<NetworkClientSystem>();

@@ -63,6 +63,7 @@ public sealed class EntityManager : IDalamudHook
     public void ClearAllManagedEntities()
     {
         this.stage.DeleteWith<Model>();
+        this.stage.DeleteWith<Prop>();
         this.stage.DeleteWith<Attack>();
     }
 

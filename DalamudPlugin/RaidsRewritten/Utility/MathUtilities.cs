@@ -15,6 +15,14 @@ public static class MathUtilities
     }
 
     /// <summary>
+    /// rotation input is in FFXIV units
+    /// </summary>
+    public static Quaternion RotationToQuaternion(float rotation)
+    {
+        return Quaternion.CreateFromYawPitchRoll(rotation, 0, 0);
+    }
+
+    /// <summary>
     /// rotation output is in FFXIV units
     /// </summary>
     public static float VectorToRotation(Vector2 vector)
