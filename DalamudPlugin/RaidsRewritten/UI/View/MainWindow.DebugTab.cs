@@ -1407,20 +1407,11 @@ public partial class MainWindow
                     var player = this.dalamud.ObjectTable.LocalPlayer;
                     if (player != null)
                     {
-                        var rotation = Quaternion.CreateFromYawPitchRoll(player.Rotation, 0.45f * MathF.PI, 0);
-                        Stage.Entity()
-                            .Set(new Prop(new()
-                            {
-                                WeaponModelId =
-                                {
-                                    Id = 9001,
-                                    Type = 97,
-                                    Variant = 1,
-                                },
-                            }))
-                            .Set(new Position(player.Position + 0.7f * Vector3.UnitY))
-                            .Set(new FullRotation(rotation))
-                            .Set(new Scale(Vector3.One));
+                        if (this.entityManager.TryCreateEntity<Bananas>(out var bananas))
+                        {
+                            bananas.Set(new Position(player.Position))
+                                .Set(new Rotation(player.Rotation));
+                        }
                     }
                 }
 

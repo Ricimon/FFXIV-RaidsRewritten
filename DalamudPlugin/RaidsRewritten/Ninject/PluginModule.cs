@@ -98,6 +98,7 @@ public class PluginModule : NinjectModule
         Bind<IEntity>().To<Bolt>();
         Bind<IEntity, ISystem>().To<Shanoa>();
         Bind<IEntity, ISystem>().To<SteamChakram>();
+        Bind<IEntity>().To<Bananas>();
         // Omens
         Bind<IEntity>().To<CircleOmen>();
         Bind<IEntity>().To<Fan90Omen>();

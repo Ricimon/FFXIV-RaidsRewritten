@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Numerics;
+using ECommons.MathHelpers;
 using Flecs.NET.Core;
 using RaidsRewritten.Game;
 using RaidsRewritten.Scripts.Components;
@@ -15,6 +16,7 @@ public class TransformSystem : ISystem
             .Each((Entity e, ref LocalPosition localPosition) =>
             {
                 var parentPosition = Vector3.Zero;
+                float? parentRotation = null;
                 var parent = e.Parent();
                 while (parent.IsValid())
                 {
@@ -22,10 +24,15 @@ public class TransformSystem : ISystem
                     {
                         parentPosition += p.Value;
                     }
+                    if (!parentRotation.HasValue && parent.TryGet(out Rotation r))
+                    {
+                        parentRotation = r.Value;
+                    }
                     parent = parent.Parent();
                 }
 
-                e.Set(new Position(parentPosition + localPosition.Value));
+                var lp = MathUtilities.Rotate(localPosition.Value.ToVector2(), parentRotation ?? 0).ToVector3(localPosition.Value.Y);
+                e.Set(new Position(parentPosition + lp));
             });
 
         world.System<LocalRotation>()
@@ -37,12 +44,53 @@ public class TransformSystem : ISystem
                 {
                     if (parent.TryGet(out Rotation r))
                     {
-                        parentRotation += r.Value;
+                        parentRotation = r.Value;
+                        break;
                     }
                     parent = parent.Parent();
                 }
 
                 e.Set(new Rotation(parentRotation + localRotation.Value));
+            });
+
+        world.System<LocalFullRotation>()
+            .Each((Entity e, ref LocalFullRotation localRotation) =>
+            {
+                Quaternion parentRotation = Quaternion.Identity;
+                var parent = e.Parent();
+                while (parent.IsValid())
+                {
+                    if (parent.TryGet(out FullRotation fr))
+                    {
+                        parentRotation = fr.Value;
+                        break;
+                    }
+                    else if (parent.TryGet(out Rotation r))
+                    {
+                        parentRotation = MathUtilities.RotationToQuaternion(r.Value);
+                        break;
+                    }
+                    parent = parent.Parent();
+                }
+
+                e.Set(new FullRotation(parentRotation * localRotation.Value));
+            });
+
+        world.System<LocalScale>()
+            .Each((Entity e, ref LocalScale localScale) =>
+            {
+                var parentScale = Vector3.One;
+                var parent = e.Parent();
+                while (parent.IsValid())
+                {
+                    if (parent.TryGet(out Scale s))
+                    {
+                        parentScale = Vector3.Multiply(parentScale, s.Value);
+                    }
+                    parent = parent.Parent();
+                }
+
+                e.Set(new Scale(Vector3.Multiply(parentScale, localScale.Value)));
             });
 
         world.System<AngularVelocity, Rotation>()
