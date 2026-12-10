@@ -17,6 +17,7 @@ public class TransformSystem : ISystem
             {
                 var parentPosition = Vector3.Zero;
                 float? parentRotation = null;
+                Vector3? parentScale = null;
                 var parent = e.Parent();
                 while (parent.IsValid())
                 {
@@ -28,10 +29,15 @@ public class TransformSystem : ISystem
                     {
                         parentRotation = r.Value;
                     }
+                    if (!parentScale.HasValue && parent.TryGet(out Scale s))
+                    {
+                        parentScale = s.Value;
+                    }
                     parent = parent.Parent();
                 }
 
                 var lp = MathUtilities.Rotate(localPosition.Value.ToVector2(), parentRotation ?? 0).ToVector3(localPosition.Value.Y);
+                lp = Vector3.Multiply(parentScale ?? Vector3.One, lp);
                 e.Set(new Position(parentPosition + lp));
             });
 
@@ -116,6 +122,23 @@ public class TransformSystem : ISystem
                 var deltaRotation = new Quaternion(v.X, v.Y, v.Z, MathF.Cos(m / 2.0f));
                 rotation.Value = deltaRotation * rotation.Value;
                 rotation.Value = Quaternion.Normalize(rotation.Value);
+            });
+
+        world.System<Position, MoveTo>()
+            .Each((Iter it, int i, ref Position position, ref MoveTo moveTo) =>
+            {
+                var distance = Vector3.Distance(moveTo.Value, position.Value);
+                var maxDistance = it.DeltaTime() * moveTo.MovementSpeed;
+                if (distance <= maxDistance)
+                {
+                    position.Value = moveTo.Value;
+                    it.Entity(i).Remove<MoveTo>();
+                }
+                else
+                {
+                    var direction = Vector3.Normalize(moveTo.Value - position.Value);
+                    position.Value += maxDistance * direction;
+                }
             });
 
         world.System<FollowPosition, Position>()

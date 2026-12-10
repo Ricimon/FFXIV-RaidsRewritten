@@ -88,6 +88,8 @@ Nisi Gamma: vfx/common/eff/m0598_stlp8c0c.avfx (actor)
 Nisi Delta: vfx/common/eff/m0598_stlp9c0c.avfx (actor)
 Final Sentence: vfx/monster/gimmick/eff/alexfour_hitogata_shinpan_c0c.avfx (actor)
 Final Sentence: sound/vfx/monster3/SE_Vfx_Monster_QuadrupedMachine_Judgement_c.scd
+Sludge attack: vfx/monster/gimmick/eff/d2a6_boss_gimmick07_0t.avfx (actor)
+Sludge: bgcommon/world/common/vfx_for_btl/b0872/eff/b0872_yuka_o.avfx (static)
 Shanoa meow: sound/vfx/monster4/SE_Vfx_Monster_GoblinKaniTank_CoeurlCheer_c.scd
 Shanoa hearts: vfx/monster/m0331/eff/m0331sp_01c1h.avfx (actor)
 PA stack/spread: vfx/monster/m0117/eff/baha_bahamut_lenge_gt_c0s.avfx (actor)

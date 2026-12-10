@@ -24,7 +24,7 @@ public class Bananas : IEntity
                     Variant = 1,
                 },
             }))
-            .Set(new LocalPosition(new(0, 0.7f, -0.3f)))
+            .Set(new LocalPosition(new(0, 0.68f, -0.3f)))
             .Set(new LocalFullRotation(Quaternion.CreateFromYawPitchRoll(0, 0.45f * MathF.PI, 0)))
             .Set(new LocalScale(Vector3.One))
             .ChildOf(container);

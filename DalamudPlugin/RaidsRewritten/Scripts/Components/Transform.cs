@@ -17,5 +17,7 @@ public record struct LocalScale(Vector3 Value);
 public record struct AngularVelocity(float Value);
 public record struct FullAngularVelocity(Vector3 Value);
 
+public record struct MoveTo(Vector3 Value, float MovementSpeed);
+
 public record struct FollowPosition(IGameObject Target);
 public record struct FollowDrawObject(nint DrawObjectPointer, Vector3 PositionOffset = default);

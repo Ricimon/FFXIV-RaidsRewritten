@@ -147,6 +147,7 @@ public class PluginModule : NinjectModule
         Bind<IEntity, ISystem>().To<Screw>();
         Bind<IEntity, ISystem>().To<TrineSurround>();
         Bind<IEntity, ISystem>().To<SirenDynamo>();
+        Bind<IEntity, ISystem>().To<TransfigurationZone>();
 
         // Systems
         Bind<ISystem>().To<Player>();
