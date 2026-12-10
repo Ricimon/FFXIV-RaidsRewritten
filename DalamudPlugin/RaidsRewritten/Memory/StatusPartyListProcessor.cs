@@ -444,7 +444,7 @@ public unsafe sealed class StatusPartyListProcessor(
         // timer
         var textNode = container->GetAsAtkComponentNode()->Component->GetTextNodeById(2);
         var timerText = "";
-        if (!float.IsInfinity(status.TimeRemaining))
+        if (!float.IsInfinity(status.TimeRemaining) && !status.IsPermanent)
         {
             timerText = status.TimeRemaining > 0 ? StatusCommonProcessor.GetTimerText(status.TimeRemaining) : "";
         }

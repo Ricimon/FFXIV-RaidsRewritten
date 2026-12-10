@@ -21,6 +21,7 @@ public struct Status
     public byte CanIncreaseRewards;
     public byte ParamEffect;
     public bool CanDispel;
+    public bool IsPermanent;
 
     public float RemainingTime;
     public bool SourceIsSelf;
@@ -90,6 +91,7 @@ public struct Status
         CanIncreaseRewards = luminaStatus.CanIncreaseRewards;
         ParamEffect = luminaStatus.ParamEffect;
         CanDispel = luminaStatus.CanDispel;
+        IsPermanent = luminaStatus.IsPermanent;
     }
 }
 
