@@ -44,7 +44,8 @@ public class KKick : Mechanic
     {
         if (set.Action == null || set.Source == null) { return; }
 
-        if (set.Action.Value.RowId == 18516) // J Kick
+        if (set.Action.Value.RowId == 18516 || // J Kick
+            set.Action.Value.RowId == 18550) // J Storm
         {
             var position = set.Source.Position;
 
