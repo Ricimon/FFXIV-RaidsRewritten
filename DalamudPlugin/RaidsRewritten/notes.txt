@@ -134,6 +134,8 @@ Tower family (DarkdragonDive variants, 5y radius, scale 2x for ~10y, static Omen
 UCOB Megaflare tower (1-person): vfx/omen/eff/m0117_trap_01s.avfx (Omen 65, action 9951)
 
 Barbariccia EX
+Void Aero IV: vfx/monster/m0785/eff/m0785_sp010_c0v.avfx (actor)
+Void Aero IV: sound/vfx/monster8/SE_Vfx_Monster_m0785_sp10.scd
 Enumeration omen: vfx/lockon/eff/2tagup_6m_8s_0v.avfx (actor), 3y radius 8s duration
 Enumeration attack: vfx/monster/gimmick4/eff/z5fa_boss_g05_c0v.avfx (actor)
 
@@ -177,6 +179,12 @@ FRU
 Diamond Dust Star Omen: vfx/omen/eff/m063mist_omen_o0v.avfx (static)
 Diamond Dust Star: vfx/monster/gimmick2/eff/e3d7_b3_g3_c0v.avfx
 Dragonhead puddle: bgcommon/world/common/vfx_for_btl/b3566/eff/b3566_rset_y1.avfx (static)
+
+Zelenia EX
+Tower attack: vfx/monster/gimmick5/eff/x6fd_b_gim14_c0v.avfx (actor)
+Tower attack: sound/vfx/monster9/SE_Vfx_Monster_m0933_gim14.scd
+Tower failure: vfx/monster/gimmick5/eff/x6fd_b_gim15_c0v.avfx (actor)
+Tower failure: sound/vfx/monster9/SE_Vfx_Monster_m0933_gim15.scd
 
 M7S
 Tendrils of Terror Omen: vfx/omen/eff/m0935mist_omen_o0p.avfx (static)

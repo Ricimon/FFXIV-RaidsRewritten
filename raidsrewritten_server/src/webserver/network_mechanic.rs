@@ -13,4 +13,5 @@ pub enum NetworkMechanicCommand {
     TeaUpdateScrewdriverState = -1060,
     TeaSpawnLightDarkTower = -1070,
     TeaPopLightDarkTower = -1071,
+    TeaUpdateBananasState = -1080,
 }

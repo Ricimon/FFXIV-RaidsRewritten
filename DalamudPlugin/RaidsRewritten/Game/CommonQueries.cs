@@ -13,6 +13,7 @@ public sealed class CommonQueries(ILogger logger) : IDisposable
     public Query<Player.Component> LocalPlayerQuery;
     public Query<Player.Component> AllPlayersQuery;
     public Query<Player.Component> AllOtherPlayersQuery;
+    public Query<Player.ContentId> PlayerIdQuery;
 
     public Query<Condition.Component, Condition.Status, Condition.StatusTooltip> StatusQuery;
     public Query<Condition.Component, Condition.Status, Condition.StatusTooltip> StatusEnhancementQuery;
@@ -25,6 +26,7 @@ public sealed class CommonQueries(ILogger logger) : IDisposable
         LocalPlayerQuery = world.QueryBuilder<Player.Component>().With<Player.LocalPlayer>().Cached().Build();
         AllPlayersQuery = world.QueryBuilder<Player.Component>().Cached().Build();
         AllOtherPlayersQuery = world.QueryBuilder<Player.Component>().Without<Player.LocalPlayer>().Cached().Build();
+        PlayerIdQuery = world.QueryBuilder<Player.ContentId>().Cached().Build();
 
         // these are here because I crash on dispose if I put these in StatusCustomProcessor
         StatusQuery = StatusCommonProcessor.QueryForStatus(world);

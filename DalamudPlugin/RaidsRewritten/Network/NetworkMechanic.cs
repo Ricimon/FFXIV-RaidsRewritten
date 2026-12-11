@@ -26,6 +26,7 @@ public enum NetworkMechanic : uint
     TeaWormholeSuperJump = 1053,
     TeaScrewdriverTarget = 1060,
     TeaLightDarkTowers = 1070,
+    TeaAnimalTower = 1080,
 }
 
 // To client
@@ -45,4 +46,5 @@ public enum NetworkMechanicCommand : int
     TeaUpdateScrewdriverState = -1060,
     TeaSpawnLightDarkTower = -1070,
     TeaPopLightDarkTower = -1071,
+    TeaUpdateBananasState = -1080,
 }

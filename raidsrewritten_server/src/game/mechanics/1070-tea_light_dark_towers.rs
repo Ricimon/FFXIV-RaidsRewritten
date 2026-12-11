@@ -247,13 +247,7 @@ pub fn create_systems(world: &World) {
         });
 
     world
-        .system::<(
-            &Mechanic,
-            &mut LightDarkTower,
-            &Position,
-            &Rotation,
-            &Party,
-        )>()
+        .system::<(&Mechanic, &mut LightDarkTower, &Position, &Rotation, &Party)>()
         .each_iter(|it, index, (mechanic, tower, position, rotation, party)| {
             let entity = it.entity(index);
             let world = &it.world();
