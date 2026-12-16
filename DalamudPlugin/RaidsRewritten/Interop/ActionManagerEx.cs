@@ -23,6 +23,7 @@ public unsafe sealed class ActionManagerEx : IDisposable
     private readonly Hook<ActionManager.Delegates.UseActionLocation> useActionLocationHook;
 
     private DateTime nextAllowedCancelCast;
+    private DateTime nextAllowedActionSend;
 
     public ActionManagerEx(DalamudServices dalamud, ILogger logger)
     {
@@ -75,7 +76,7 @@ public unsafe sealed class ActionManagerEx : IDisposable
         var autosEnabled = UIState.Instance()->WeaponState.AutoAttackState.IsAutoAttacking;
         if (DisableAllActions && autosEnabled)
         {
-            self->UseAction(ActionType.GeneralAction, 1);
+            SendAction(self, ActionType.GeneralAction, 1);
         }
     }
 
@@ -130,5 +131,18 @@ public unsafe sealed class ActionManagerEx : IDisposable
         //if (preventAutos)
         //    targetSystem->Target = hardTarget;
         return ret;
+    }
+    
+    private void SendAction(ActionManager* self, ActionType actionType, uint actionId)
+    {
+        // Since the game API is sending a packet, there is some rate limiting here.
+        var currentTime = this.dalamud.Framework.LastUpdateUTC;
+        if (currentTime < this.nextAllowedActionSend) { return; }
+
+        if (self != null)
+        {
+            self->UseAction(actionType, actionId);
+            this.nextAllowedActionSend = currentTime.AddSeconds(0.2f);
+        }
     }
 }
