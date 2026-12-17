@@ -140,7 +140,7 @@ public sealed class NetworkClientSystem(DalamudServices dalamud, NetworkClient n
 
         var playerName = player.Name.TextValue;
         var playerInitials = new StringBuilder();
-        foreach (var match in Regex.EnumerateMatches(playerName, @"\w+"))
+        foreach (var match in Regex.EnumerateMatches(playerName, @"[\w\-']+"))
         {
             if (playerInitials.Length > 0)
             {

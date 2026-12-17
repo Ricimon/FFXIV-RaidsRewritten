@@ -172,7 +172,7 @@ pub async fn run_webserver(
     socket_layer: SocketIoLayer,
     io: SocketIo,
     tx_to_ecs: Sender<MessageToEcs>,
-    world_mutex: Arc<Mutex<World>>,
+    world: Arc<Mutex<World>>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     metrics::init_metrics();
 
@@ -184,7 +184,7 @@ pub async fn run_webserver(
 
     let app = Router::new()
         .route("/", get(get_root))
-        .route("/status", get(|| async move { get_status(&world_mutex) }))
+        .route("/status", get(|| async move { get_status(&world) }))
         .layer(middleware::from_fn(metrics::metrics_middleware))
         .layer(socket_layer);
 
