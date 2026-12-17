@@ -26,7 +26,7 @@ The plugin client sends the following data to the server:
 - A hash of your character's current party ID
 - Your character's class role and consciousness state
 
-*Content ID clarifier: This ID is unique to your character, but it is not completely secret information. Your game client has access to the client ID of any other player that gets loaded on your client. This ID does NOT identify other characters on your FFXIV service account.*
+*Content ID clarifier: This ID is unique to your character, but it is not completely secret information. Your game client has access to the content ID of any other player that gets loaded on your client. This ID does NOT identify other characters on your FFXIV service account.*
 
 This is understandably very sensitive data, so the server places the following restrictions on player data:
 - Content IDs are not persistently stored in any way. Even server logs do not contain any content IDs.
