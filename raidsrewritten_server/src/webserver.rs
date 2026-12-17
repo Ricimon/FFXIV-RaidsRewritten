@@ -172,12 +172,9 @@ pub async fn run_webserver(
     socket_layer: SocketIoLayer,
     io: SocketIo,
     tx_to_ecs: Sender<MessageToEcs>,
-    world: World,
+    world_mutex: Arc<Mutex<World>>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     metrics::init_metrics();
-
-    // https://doc.rust-lang.org/book/ch16-03-shared-state.html#atomic-reference-counting-with-arct
-    let world = Arc::new(Mutex::new(world));
 
     let on_connect = async |socket: SocketRef, Data::<Value>(data)| {
         on_connect_impl(socket, Data(data), tx_to_ecs).await;
@@ -187,7 +184,7 @@ pub async fn run_webserver(
 
     let app = Router::new()
         .route("/", get(get_root))
-        .route("/status", get(|| async move { get_status(&world) }))
+        .route("/status", get(|| async move { get_status(&world_mutex) }))
         .layer(middleware::from_fn(metrics::metrics_middleware))
         .layer(socket_layer);
 
@@ -219,7 +216,9 @@ fn get_status(world: &Arc<Mutex<World>>) -> String {
     let mut players = 0;
     let world = world.lock().unwrap();
     world.query::<(&Player, &Party)>().build().each(|(pl, pa)| {
-        builder.append(format!("{} - {}\n", pa.id, pl.name));
+        let mut party_id = pa.id.clone();
+        party_id.truncate(6);
+        builder.append(format!("{}... - {}\n", party_id, pl.name));
         players += 1;
     });
     format!(

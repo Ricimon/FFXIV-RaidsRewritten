@@ -7,6 +7,7 @@ use flecs_ecs::prelude::*;
 use socketioxide::socket::Sid;
 use socketioxide::{SocketIo, socket};
 use std::sync::mpsc::Receiver;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::time;
 use tracing::info;
@@ -22,7 +23,13 @@ pub fn create_world() -> World {
 }
 
 #[allow(clippy::let_underscore_future)]
-pub fn run_world(world: World, rx_from_ws: Receiver<MessageToEcs>, io: &SocketIo) {
+pub fn run_world(
+    world_mutex: &Arc<Mutex<World>>,
+    rx_from_ws: Receiver<MessageToEcs>,
+    io: &SocketIo,
+) {
+    let world = world_mutex.lock().unwrap();
+
     world.set(SocketIoSingleton { io: io.clone() });
 
     let common_queries = CommonQueries {
@@ -34,11 +41,13 @@ pub fn run_world(world: World, rx_from_ws: Receiver<MessageToEcs>, io: &SocketIo
     create_systems(&world);
     create_observers(&world);
 
+    let world_mutex = Arc::clone(world_mutex);
     let _ = tokio::spawn(async move {
         let mut interval = time::interval(Duration::from_micros(1_000_000 / 64));
 
         loop {
             interval.tick().await;
+            let world = world_mutex.lock().unwrap();
             process_messages(&world, &common_queries, &rx_from_ws);
             world.progress();
         }

@@ -4,7 +4,7 @@ mod system_messages;
 mod webserver;
 
 use crate::system_messages::MessageToEcs;
-use std::sync::mpsc;
+use std::sync::{Arc, Mutex, mpsc};
 use tracing::info;
 use tracing_subscriber::prelude::*;
 use tracing_subscriber::{EnvFilter, fmt};
@@ -37,15 +37,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let (layer, io) = webserver::create_layer();
     let world = ecs_container::create_world();
+    // https://doc.rust-lang.org/book/ch16-03-shared-state.html#atomic-reference-counting-with-arct
+    let world_mutex = Arc::new(Mutex::new(world));
 
-    ecs_container::run_world(world.clone(), rx_from_ws, &io);
+    ecs_container::run_world(&world_mutex, rx_from_ws, &io);
 
     let name = env!("CARGO_PKG_NAME");
     let version = env!("CARGO_PKG_VERSION");
     info!("Starting {} v{}", name, version);
 
     // The webserver occupies the main thread
-    webserver::run_webserver(layer, io, tx_to_ecs, world)
+    webserver::run_webserver(layer, io, tx_to_ecs, world_mutex)
         .await
         .unwrap();
 
