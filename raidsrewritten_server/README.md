@@ -16,6 +16,27 @@ Communication between the plugin client and the RaidsRewritten server is complet
 
 RaidsRewritten client versions below 2.0 do not have server connection capabilities.
 
+## Data & Security
+
+The plugin client sends the following data to the server:
+- Your character's initials
+- Your character's content ID
+  - *Why?: Your content ID is sent to players within your party when certain effects need to be applied to you, such as spawning VFX on you.*
+- Your character's coordinate position on your current map
+- A hash of your character's current party ID
+- Your character's class role and consciousness state
+
+*Content ID clarifier: This ID is unique to your character, but it is not completely secret information. Your client has access to the client ID of any other player that gets loaded on your client. This ID does NOT identify other characters on your FFXIV service account.*
+
+This is understandably very sensitive data, so the server places the following restrictions on player data:
+- Content IDs are not persistently stored in any way. Even server logs do not contain any content IDs.
+- No information is accessible about connected players outside your party.
+  - This is enforced by the party ID hash.
+- Metrics data do not contain any player-identifying information.
+- Debug endpoints truncate IDs and hashes such that they do not expose the full information.
+
+In addition, while the Docker `compose.yml` file in this repo displays exposed ports with unencrypted HTTP, my live servers are configured with far more security. Every server accessible through the built-in server list is placed behind a TLS and HTTPS-enabled reverse proxy. Metrics endpoints are blocked from the open Internet, and are only accessible to other services on the host machine. Debug endpoints are secured via HTTP Basic Authentication, although data compromised from these endpoints will only contain truncated data such as truncated party IDs and player initials.
+
 # Don't trust my servers with your data? Host your own!
 
 There's 2 main options to host the RaidsRewritten server: through Docker or bare rust compilation.
