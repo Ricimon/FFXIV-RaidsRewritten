@@ -3,7 +3,6 @@ use rmpv::Value;
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use serde_repr::*;
 use serde_with::{BoolFromInt, formats::Flexible, serde_as};
-use tracing::info;
 
 #[derive(Serialize_repr, Deserialize_repr, PartialEq, Default, Debug)]
 #[repr(u32)]
