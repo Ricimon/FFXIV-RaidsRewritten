@@ -60,8 +60,6 @@ public class AnimalFarm : Mechanic
         assignedAnimals.Clear();
         ApFlarethrowersCasted = 0;
         shanoaPosition = default;
-
-        Stage.DeleteWith<Hallucinating.Component>();
     }
 
     public override void OnDirectorUpdate(DirectorUpdateCategory a3)

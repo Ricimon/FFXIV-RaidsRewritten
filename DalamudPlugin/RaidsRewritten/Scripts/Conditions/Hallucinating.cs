@@ -61,7 +61,6 @@ public class Hallucinating : ISystem
                 .Set(new Condition.StatusIconReplacement(IconId, ConditionTable.IconToReplace.Hallucinating))
                 .Set(new Condition.Status(ConditionTable.IconToReplace.Hallucinating, "Hallucinating", "Extreme heat is causing hallucinatory visions."))
                 .Set(new Condition.StatusTooltip("Hallucinating (RaidsRewritten)"))
-                .Add<Condition.IgnoreOnDeath>()
                 .Add<Condition.StatusEnfeeblement>();
 
             // Application VFX
