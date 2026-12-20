@@ -442,7 +442,7 @@ public class TeaRewritten : IEncounter
         ServerRequiredTooltip();
 
         bool inceptionCorridor = GetEncounterSetting(InceptionCorridorKey);
-        if (ImGui.Checkbox("Inception Corridor", ref inceptionCorridor))
+        if (ImGui.Checkbox("Hot Inception", ref inceptionCorridor))
         {
             configuration.EncounterSettings[InceptionCorridorKey] =
                 inceptionCorridor ? bool.TrueString : bool.FalseString;
