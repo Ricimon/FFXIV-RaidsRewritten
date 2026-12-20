@@ -35,7 +35,7 @@ This is understandably very sensitive data, so the server places the following r
 - Metrics data do not contain any player-identifying information.
 - Debug endpoints truncate IDs and hashes such that they do not expose the full information.
 
-In addition, while the Docker `compose.yml` file in this repo displays exposed ports with unencrypted HTTP (for easy developer setup), my live servers are configured with much more security. Every server accessible through the built-in server list is placed behind a TLS and HTTPS-enabled reverse proxy. Metrics endpoints are blocked from the open Internet, and are only accessible to other services on the host machine. Debug endpoints are secured via HTTP Basic Authentication, although data compromised from these endpoints will only contain truncated data such as truncated party IDs and player initials.
+In addition, while the Docker `compose.yml` file in this repo displays exposed ports with unencrypted HTTP (for easy developer setup), my live servers are configured with much more security. Every server accessible through the built-in server list is placed behind a TLS and HTTPS-enabled reverse proxy. Metrics endpoints are blocked from the open Internet, and are only accessible to other services on the host machine. Debug endpoints are secured via HTTP Basic Authentication, although data accessible from these endpoints will only contain truncated data such as truncated party IDs and player initials.
 
 # Don't trust my servers with your data? Host your own!
 
