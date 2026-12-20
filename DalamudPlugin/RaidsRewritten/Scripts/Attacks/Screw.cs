@@ -60,8 +60,9 @@ public class Screw(
         Vector3 FallDirection = default);
 
     private readonly BigInteger BindId = 0x5C6E1;
-    private const float FailureStunDuration = 15.0f;
-    private const float FailureDamageDownDuration = 60.0f;
+    private const float FailureStunDuration = 5.0f;
+    private const float FailureHeavyDuration = 40.0f;
+    private const float FailureDamageDownDuration = 90.0f;
 
     public Entity Create(World world)
     {
@@ -279,6 +280,7 @@ public class Screw(
                                 commonQueries.LocalPlayerQuery.Each((Entity e, ref Player.Component _) =>
                                 {
                                     Stun.ApplyToTarget(e, FailureStunDuration);
+                                    Heavy.ApplyToTarget(e, FailureHeavyDuration);
                                     DamageDown.ApplyToTarget(e, FailureDamageDownDuration);
                                 });
                             }

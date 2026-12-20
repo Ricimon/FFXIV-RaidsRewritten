@@ -131,6 +131,11 @@ public class IcePlus : Mechanic
                     });
                 }
             }
+            
+            foreach(var l in lines)
+            {
+                l.SafeDestruct();
+            }
         }, omenDuration);
         attacks.Add(action);
     }

@@ -322,7 +322,7 @@ public class PickyDolls : Mechanic
         {
             CommonQueries.LocalPlayerQuery.Each((Entity e, ref Player.Component pc) =>
             {
-                Hysteria.ApplyToTarget(e, 10.0f, 5.0f);
+                Hysteria.ApplyToTarget(e, 15.0f, 5.0f);
                 DamageDown.ApplyToTarget(e, 60.0f);
             });
         }

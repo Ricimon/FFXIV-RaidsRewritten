@@ -30,6 +30,7 @@ public class TeaRewritten : IEncounter
     private string SuperJumpPlusKey => $"{Name}.SuperJumpPlus";
     private string GearBeamKey => $"{Name}.GearBeam";
     private string ScrewdriverKey => $"{Name}.Screwdriver";
+    private string InceptionCorridorKey => $"{Name}.InceptionCorridor";
     private string AnimalFarmKey => $"{Name}.AnimalFarm";
     private string JWaveSpreadsKey => $"{Name}.JWaveSpreads";
     private string WormholeSuperJumpKey => $"{Name}.WormholeSuperJump";
@@ -69,6 +70,7 @@ public class TeaRewritten : IEncounter
             { SuperJumpPlusKey, false },
             { GearBeamKey, true },
             { ScrewdriverKey, true },
+            { InceptionCorridorKey, true },
             { AnimalFarmKey, true },
             { JWaveSpreadsKey, true },
             { WormholeSuperJumpKey, true },
@@ -186,6 +188,10 @@ public class TeaRewritten : IEncounter
             var screwdriver = mechanicFactory.Create<Screwdriver>();
             screwdriver.RngSeed = rngSeed;
             mechanics.Add(screwdriver);
+        }
+        if (GetEncounterSetting(InceptionCorridorKey))
+        {
+            mechanics.Add(mechanicFactory.Create<InceptionCorridor>());
         }
         if (GetEncounterSetting(AnimalFarmKey))
         {
@@ -435,6 +441,15 @@ public class TeaRewritten : IEncounter
         }
         ServerRequiredTooltip();
 
+        bool inceptionCorridor = GetEncounterSetting(InceptionCorridorKey);
+        if (ImGui.Checkbox("Inception Corridor", ref inceptionCorridor))
+        {
+            configuration.EncounterSettings[InceptionCorridorKey] =
+                inceptionCorridor ? bool.TrueString : bool.FalseString;
+            configuration.Save();
+            RefreshMechanics();
+        }
+
         bool animalFarm = GetEncounterSetting(AnimalFarmKey);
         using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
@@ -448,19 +463,6 @@ public class TeaRewritten : IEncounter
         }
         ServerRequiredTooltip();
 
-        bool jWaveSpreads = GetEncounterSetting(JWaveSpreadsKey);
-        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
-        {
-            if (ImGui.Checkbox("JS-Waves", ref jWaveSpreads))
-            {
-                configuration.EncounterSettings[JWaveSpreadsKey] =
-                    jWaveSpreads ? bool.TrueString : bool.FalseString;
-                configuration.Save();
-                RefreshMechanics();
-            }
-        }
-        ServerRequiredTooltip();
-
         bool wormholeSuperJump = GetEncounterSetting(WormholeSuperJumpKey);
         using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
         {
@@ -468,6 +470,19 @@ public class TeaRewritten : IEncounter
             {
                 configuration.EncounterSettings[WormholeSuperJumpKey] =
                     wormholeSuperJump ? bool.TrueString : bool.FalseString;
+                configuration.Save();
+                RefreshMechanics();
+            }
+        }
+        ServerRequiredTooltip();
+
+        bool jWaveSpreads = GetEncounterSetting(JWaveSpreadsKey);
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
+        {
+            if (ImGui.Checkbox("JS-Waves", ref jWaveSpreads))
+            {
+                configuration.EncounterSettings[JWaveSpreadsKey] =
+                    jWaveSpreads ? bool.TrueString : bool.FalseString;
                 configuration.Save();
                 RefreshMechanics();
             }
