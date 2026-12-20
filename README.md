@@ -67,6 +67,8 @@ The XIV-interfacing parts of this plugin uses implementations taken from other o
 
 ## AI Usage Disclosure
 
-**No AI tools were used in the development of the primary codebase.** Everything in this repo is either hand-coded or taken from other open-source projects.
+**Code written for this project does NOT contain AI generated code.** Everything in this repo is either hand-coded or taken from other open-source projects.
 
 Some AI tools were used to develop accompanying tools for the sake of finding in-game model and VFX paths.
+
+Some AI tools were used to audit server security *in addition to* human review.
