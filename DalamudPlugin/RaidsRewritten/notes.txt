@@ -133,6 +133,7 @@ Tower family (DarkdragonDive variants, 5y radius, scale 2x for ~10y, static Omen
   4-person: vfx/omen/eff/general_trap_o4x.avfx (Omen 337, action 26394)
 UCOB Megaflare tower (1-person): vfx/omen/eff/m0117_trap_01s.avfx (Omen 65, action 9951)
 Hot Wing: vfx/monster/m0755/eff/m0755sp_04c0x.avfx (actor)
+Hot Wing: sound/vfx/monster4/SE_Vfx_Monster_Nidhogg_FireWing_c.scd
 
 Barbariccia EX
 Void Aero IV: vfx/monster/m0785/eff/m0785_sp010_c0v.avfx (actor)

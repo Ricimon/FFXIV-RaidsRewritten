@@ -23,6 +23,7 @@ public class InceptionCorridor : Mechanic
     private const uint InceptionFormationActionId = 18543;
     private const uint JudgmentCrystalActionId = 18523;
     private const string AttackVfx = "vfx/monster/m0755/eff/m0755sp_04c0x.avfx";
+    private const string AttackSfx = "sound/vfx/monster4/SE_Vfx_Monster_Nidhogg_FireWing_c.scd";
 
     private const float OmenDuration = 6.0f;
 
@@ -127,6 +128,8 @@ public class InceptionCorridor : Mechanic
                 .Set(new Position(alexPosition))
                 .Set(new Rotation(rotation));
             attacks.Add(v);
+
+            ResourceLoader.PlaySound(AttackSfx, 0);
         }, OmenDuration - 0.3f);
         attacks.Add(action1);
 
