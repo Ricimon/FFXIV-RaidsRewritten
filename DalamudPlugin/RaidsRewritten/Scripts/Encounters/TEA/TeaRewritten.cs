@@ -35,6 +35,7 @@ public class TeaRewritten : IEncounter
     private string JWaveSpreadsKey => $"{Name}.JWaveSpreads";
     private string WormholeSuperJumpKey => $"{Name}.WormholeSuperJump";
     private string LightDarkTowersKey => $"{Name}.LightDarkTowers";
+    private string SuperJumpCrystalKey => $"{Name}.SuperJumpCrystal";
 
     private readonly Mechanic.Factory mechanicFactory;
     private readonly DalamudServices dalamud;
@@ -75,6 +76,7 @@ public class TeaRewritten : IEncounter
             { JWaveSpreadsKey, true },
             { WormholeSuperJumpKey, true },
             { LightDarkTowersKey, true },
+            { SuperJumpCrystalKey, true },
         };
 
         this.defaultIntSettings = new()
@@ -92,6 +94,7 @@ public class TeaRewritten : IEncounter
             JWaveSpreadsKey,
             WormholeSuperJumpKey,
             LightDarkTowersKey,
+            SuperJumpCrystalKey,
             ];
     }
 
@@ -212,6 +215,10 @@ public class TeaRewritten : IEncounter
             var lightDarkTowers = mechanicFactory.Create<LightDarkTowers>();
             lightDarkTowers.RngSeed = rngSeed;
             mechanics.Add(lightDarkTowers);
+        }
+        if (GetEncounterSetting(SuperJumpCrystalKey))
+        {
+            mechanics.Add(mechanicFactory.Create<SuperJumpCrystal>());
         }
     }
 
@@ -496,6 +503,19 @@ public class TeaRewritten : IEncounter
             {
                 configuration.EncounterSettings[LightDarkTowersKey] =
                     lightDarkTowers ? bool.TrueString : bool.FalseString;
+                configuration.Save();
+                RefreshMechanics();
+            }
+        }
+        ServerRequiredTooltip();
+
+        bool superJumpCrystal = GetEncounterSetting(SuperJumpCrystalKey);
+        using (ImRaii.Disabled(!networkClient.IsConnected && !debug))
+        {
+            if (ImGui.Checkbox("Super Jump Crystal", ref superJumpCrystal))
+            {
+                configuration.EncounterSettings[SuperJumpCrystalKey] =
+                    superJumpCrystal ? bool.TrueString : bool.FalseString;
                 configuration.Save();
                 RefreshMechanics();
             }
