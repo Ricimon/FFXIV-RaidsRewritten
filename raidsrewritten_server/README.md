@@ -8,13 +8,11 @@ In order to resolve position-based mechanics consistently, a custom server is re
 
 ## Status
 
-The server is live for development and playtesting. I (Ricimon) am self-hosting the server on cloud machines that I have access to.
+The server is live. I (Ricimon) am self-hosting the server on cloud machines that I have access to.
 
-The server's only purpose is to enable fake mechanics that need a single source of truth, such as player-position mechanics. The client will launch unconnected and still be completely functional without a server connection. RaidsRewritten versions 2.0 and above will have the option to connect to the server to enable fake mechanics that require a server and see fake statuses that other connected players receive. At no point does the plugin client perform any direct P2P connection with another player.
+The server's only purpose is to enable custom mechanics that need a single source of truth, such as player-position mechanics. The plugin client will launch unconnected and still be completely functional without a server connection. RaidsRewritten versions 2.0 and above will have the option to connect to the server to enable fake mechanics that require a server and see fake statuses that other connected players receive. The plugin client will automatically disconnect from the server upon exiting a Rewritten encounter. At no point does the plugin client perform any direct P2P connection with another player.
 
-Communication between the plugin client and the RaidsRewritten server is completely separate from the game client and official Square Enix servers. Nothing sent between the game client and official Square Enix servers is modified from normal operation in any way.
-
-RaidsRewritten client versions below 2.0 do not have server connection capabilities.
+Communication between the plugin client and the RaidsRewritten server is completely separate from the game client and official Square Enix servers. Nothing sent between the game client and official Square Enix servers is directly modified in any way; all effects applied to the player by the plugin are completely reproducible without the plugin.
 
 ## Data & Security
 
@@ -33,7 +31,7 @@ This is understandably very sensitive data, so the server places the following r
 - No information is accessible about connected players outside your party.
   - This is enforced by the party ID hash.
 - Metrics data do not contain any player-identifying information.
-- Debug endpoints truncate IDs and hashes such that they do not expose the full information.
+- Debug endpoints truncate IDs and hashes such that they do not expose full information.
 
 In addition, while the Docker `compose.yml` file in this repo displays exposed ports with unencrypted HTTP (for easy developer setup), my live servers are configured with much more security. Every server accessible through the built-in server list is placed behind a TLS and HTTPS-enabled reverse proxy. Metrics endpoints are blocked from the open Internet, and are only accessible to other services on the host machine. Debug endpoints are secured via HTTP Basic Authentication, although data accessible from these endpoints will only contain truncated data such as truncated party IDs and player initials.
 
