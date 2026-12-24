@@ -15,15 +15,16 @@ This plugin augments existing raids with custom mechanics just for fun.
 
 ## What's happening?
 
-RaidsRewritten is (currently) entirely executed client-side. It hooks fight events to spawn fake attack VFX objects, then runs custom hit-detection checks to determine if the local player was hit by a fake attack. If so, this plugin overrides player controls to simulate the effects of a stun, knockback, etc. If multiple players are running the plugin, mechanic variations between all players are synced via using a fixed RNG seed.
+RaidsRewritten hooks real fight events to spawn fake VFX and model visuals that look like actual attacks. It then runs custom hit-detection to determine if the local player was hit by a fake attack. Fake attack punishments are given in the form of fake statuses. When under a fake status, the plugin then overrides player controls to simulate the effects of a stun, knockback, etc.
 
 ⚠️ ***To be clear, RaidsRewritten does not change anything about the original fight, it only adds fake mechanics on top of it. Nothing sent to and from official Square Enix game servers are modified, and overridden player controls are only capable of performing what a player is normally able to perform (ex. a fake knockback is just forced movement in the knockback direction).*** ⚠️
 
+While there are a few unbalanced meme mechanics, RaidsRewritten has largely been made to provide a fresh prog experience with a level of difficulty and interaction depth beyond what the base game can offer.
+
+**What's the server for?**<br/>
+Please see the [server readme](raidsrewritten_server/README.md).
+
 If you want to nerd out about *exactly* how this plugin works under the hood, please visit the [wiki](https://github.com/Ricimon/FFXIV-RaidsRewritten/wiki).
-
-#### Why is there a server folder then?
-
-Please see [here](raidsrewritten_server/README.md).
 
 ## Support & PF Discord
 
