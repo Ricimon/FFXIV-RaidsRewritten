@@ -27,6 +27,7 @@ public sealed partial class MainWindow : Window, IPluginUIView, IDisposable
 {
     // this extra bool exists for ImGui, since you can't ref a property
     private bool visible = false;
+    private bool bringToFront;
     public bool Visible
     {
         get => this.visible;
@@ -142,6 +143,16 @@ public sealed partial class MainWindow : Window, IPluginUIView, IDisposable
             return;
         }
 
+        if (bringToFront)
+        {
+            var viewport = ImGui.GetMainViewport();
+            ImGuiHelpers.ForceNextWindowMainViewport();
+            ImGui.SetNextWindowPos(viewport.GetCenter(), ImGuiCond.Always, new Vector2(0.5f));
+            ImGui.SetNextWindowCollapsed(false);
+            ImGui.SetNextWindowFocus();
+            bringToFront = false;
+        }
+
         var width = 370 * ImGuiHelpers.GlobalScale;
         var height = 400 * ImGuiHelpers.GlobalScale;
         ImGui.SetNextWindowSize(new Vector2(width, height), ImGuiCond.FirstUseEver);
@@ -163,6 +174,12 @@ public sealed partial class MainWindow : Window, IPluginUIView, IDisposable
     private void OpenWindow()
     {
         Visible = true;
+    }
+
+    public void Show()
+    {
+        Visible = true;
+        bringToFront = true;
     }
 
     private void DrawContents()
@@ -260,16 +277,31 @@ public sealed partial class MainWindow : Window, IPluginUIView, IDisposable
         using var mainTab = ImRaii.TabItem("Main");
         if (!mainTab) return;
 
+#if DEBUG
+        DrawEncounterOverrideSection();
+        ImGui.Spacing();
+#endif
+
         var encounterText = new StringBuilder("Active Encounter: ");
         if (encounterManager.ActiveEncounter == null)
         {
             encounterText.Append("None");
             ImGui.Text(encounterText.ToString());
+#if DEBUG
+            ImGui.TextWrapped("Use Encounter Override above to test mechanics outside their duty.");
+#endif
         }
         else
         {
             encounterText.Append(encounterManager.ActiveEncounter.Name);
+            if (encounterManager.IsEncounterOverridden)
+            {
+                encounterText.Append(" (Overridden)");
+            }
             ImGui.Text(encounterText.ToString());
+
+            var mechanicCount = encounterManager.ActiveEncounter.GetMechanics().AsValueEnumerable().Count();
+            ImGui.Text($"Loaded mechanics: {mechanicCount}");
 
             using (ImRaii.PushIndent())
 #if !DEBUG

@@ -28,8 +28,6 @@ public unsafe partial class ResourceLoader
 
     public delegate byte ReadFilePrototype(IntPtr fileHandler, FileDescriptor* fileDesc, int priority, bool isSync);
 
-    public delegate byte ReadSqpackPrototype(IntPtr fileHandler, FileDescriptor* fileDesc, int priority, bool isSync);
-
     public delegate ResourceHandle* GetResourceSyncPrototype(ResourceManager* resourceManager, ResourceCategory* category, uint* type, uint* hash, CStringPointer path,
         void* unknown, void* unkDebugPtr, uint unkDebugInt);
 
@@ -41,7 +39,7 @@ public unsafe partial class ResourceLoader
     public readonly Hook<GetResourceSyncPrototype> GetResourceSyncHook = null;
     public readonly Hook<GetResourceAsyncPrototype> GetResourceAsyncHook = null;
     [Signature(ReadSqpackSig, DetourName = nameof(ReadSqpackDetour))]
-    public Hook<ReadSqpackPrototype> ReadSqpackHook = null;
+    public Hook<FileThread.Delegates.ReadSqPack> ReadSqpackHook = null;
     [Signature(ReadFileSig)]
     public ReadFilePrototype ReadFile = null;
 
@@ -102,8 +100,11 @@ public unsafe partial class ResourceLoader
         return replaced;
     }
 
-    private byte ReadSqpackDetour(IntPtr fileHandler, FileDescriptor* fileDesc, int priority, bool isSync)
+    private byte ReadSqpackDetour(FileThread* fileHandler, FileDescriptor* fileDesc, int priority, bool isSync)
     {
+        // Reject the read instead of dereferencing it or entering the native reader, otherwise null descriptor
+        if (fileDesc == null) return 0;
+
         if (fileDesc->ResourceHandle == null) return ReadSqpackHook.Original(fileHandler, fileDesc, priority, isSync);
 
         if (!Utf8GamePath.FromSpan(fileDesc->ResourceHandle->FileName.AsSpan(), MetaDataComputation.All, out var originalGamePath))
@@ -149,7 +150,7 @@ public unsafe partial class ResourceLoader
         Marshal.Copy(utfPath, 0, (nint)fi + 0x21, utfPath.Length);
         fileDesc->FileInterface = (FileInterface*)fi;
 
-        return ReadFile(fileHandler, fileDesc, priority, isSync);
+        return ReadFile((IntPtr)fileHandler, fileDesc, priority, isSync);
     }
 
     //

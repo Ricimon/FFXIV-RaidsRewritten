@@ -1,11 +1,15 @@
 ﻿using Dalamud.Game.Command;
 using RaidsRewritten.UI.View;
+using RaidsRewritten.Interop;
 
 namespace RaidsRewritten;
 
 public sealed class CommandDispatcher(
     DalamudServices dalamud,
-    MainWindow mainWindow) : IDalamudHook
+    MainWindow mainWindow,
+    PerfectAlexanderCutscenePreview cutscenePreview,
+    CutsceneEditorWindow sceneEditor,
+    PerfectAlexanderEncounterReplacement encounterReplacement) : IDalamudHook
 {
     private const string commandName = "/raidsrewritten";
     private const string commandNameAlt = "/rr";
@@ -14,11 +18,11 @@ public sealed class CommandDispatcher(
     {
         dalamud.CommandManager.AddHandler(commandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = $"Open the {PluginInitializer.Name} window"
+            HelpMessage = $"Open {PluginInitializer.Name}; /rr cutscene opens the editor; /rr stoppreview stops playback; /rr clearloading clears a leftover preview overlay"
         });
         dalamud.CommandManager.AddHandler(commandNameAlt, new CommandInfo(OnCommand)
         {
-            HelpMessage = $"Open the {PluginInitializer.Name} window"
+            HelpMessage = $"Open {PluginInitializer.Name}; /rr cutscene opens the editor; /rr stoppreview stops playback; /rr clearloading clears a leftover preview overlay"
         });
     }
 
@@ -30,12 +34,18 @@ public sealed class CommandDispatcher(
 
     private void OnCommand(string command, string args)
     {
-        // in response to the slash command, just display our main ui
-        ShowMainWindow();
-    }
-
-    private void ShowMainWindow()
-    {
-        mainWindow.Visible = true;
+        if (args.Trim().Equals("cutscene", System.StringComparison.OrdinalIgnoreCase)) { sceneEditor.Visible = true; return; }
+        if (args.Trim().Equals("stoppreview", System.StringComparison.OrdinalIgnoreCase))
+        {
+            cutscenePreview.RequestStop();
+            encounterReplacement.RequestStop();
+            return;
+        }
+        if (args.Trim().Equals("clearloading", System.StringComparison.OrdinalIgnoreCase))
+        {
+            cutscenePreview.RequestClearLoading();
+            return;
+        }
+        mainWindow.Show();
     }
 }

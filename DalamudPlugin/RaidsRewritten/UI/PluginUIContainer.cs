@@ -1,8 +1,11 @@
 ﻿using System;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
 using RaidsRewritten.Log;
 using RaidsRewritten.UI.View;
 using RaidsRewritten.Utility;
+using RaidsRewritten.Interop;
 
 namespace RaidsRewritten.UI;
 
@@ -13,18 +16,19 @@ public sealed class PluginUIContainer(
     MainWindow mainWindow,
     DalamudServices dalamud,
     WindowSystem windowSystem,
-    ILogger logger) : IDalamudHook
+    ILogger logger,
+    PerfectAlexanderCutscenePreview cutscenePreview) : IDalamudHook
 {
     public void Dispose()
     {
         dalamud.PluginInterface.UiBuilder.Draw -= Draw;
-        dalamud.PluginInterface.UiBuilder.OpenMainUi -= ShowMainWindow;
+        dalamud.PluginInterface.UiBuilder.OpenMainUi -= mainWindow.Show;
     }
 
     public void HookToDalamud()
     {
         dalamud.PluginInterface.UiBuilder.Draw += Draw;
-        dalamud.PluginInterface.UiBuilder.OpenMainUi += ShowMainWindow;
+        dalamud.PluginInterface.UiBuilder.OpenMainUi += mainWindow.Show;
     }
 
     public void Draw()
@@ -38,6 +42,13 @@ public sealed class PluginUIContainer(
 
         try
         {
+            if (cutscenePreview.IsTransitioning)
+            {
+                var viewport = ImGui.GetMainViewport();
+                ImGui.GetForegroundDrawList().AddRectFilled(viewport.Pos, viewport.Pos + viewport.Size,
+                    ImGui.GetColorU32(new Vector4(0, 0, 0, cutscenePreview.TransitionOpacity)));
+                return;
+            }
             foreach (var view in pluginUiViews)
             {
                 view.Draw();
@@ -47,10 +58,5 @@ public sealed class PluginUIContainer(
         {
             logger.Error(e.ToStringFull());
         }
-    }
-
-    private void ShowMainWindow()
-    {
-        mainWindow.Visible = true;
     }
 }

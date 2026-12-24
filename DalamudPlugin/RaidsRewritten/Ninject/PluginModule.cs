@@ -4,6 +4,7 @@ using Ninject;
 using Ninject.Activation;
 using Ninject.Modules;
 using RaidsRewritten.Game;
+using RaidsRewritten.Cutscenes;
 using RaidsRewritten.Input;
 using RaidsRewritten.Interop;
 using RaidsRewritten.IPC;
@@ -70,6 +71,11 @@ public class PluginModule : NinjectModule
         Bind<StatusManager>().ToSelf().InSingletonScope();
 
         // Native control overrides
+        Bind<CutsceneStore>().ToSelf().InSingletonScope();
+        Bind<PerfectAlexanderTransformation>().ToSelf().InSingletonScope();
+        Bind<IDalamudHook, PerfectAlexanderEncounterReplacement>().To<PerfectAlexanderEncounterReplacement>().InSingletonScope();
+        Bind<IDalamudHook, PerfectAlexanderCutscenePreview>().To<PerfectAlexanderCutscenePreview>().InSingletonScope();
+        Bind<IDalamudHook>().To<PerfectAlexanderCameraOverride>().InSingletonScope();
         Bind<PlayerManager>().ToSelf().InSingletonScope();
         Bind<PlayerMovementOverride>().ToSelf().WhenInjectedInto<PlayerManager>().InSingletonScope();
         Bind<PlayerCameraOverride>().ToSelf().WhenInjectedInto<PlayerManager>().InSingletonScope();
@@ -80,6 +86,7 @@ public class PluginModule : NinjectModule
         Bind<WindowSystem>().ToMethod(_ => new(PluginInitializer.Name)).InSingletonScope();
         Bind<IPluginUIView, EffectsRenderer>().To<EffectsRenderer>().InSingletonScope();
         Bind<IPluginUIView, MainWindow>().To<MainWindow>().InSingletonScope();
+        Bind<IPluginUIView, CutsceneEditorWindow>().To<CutsceneEditorWindow>().InSingletonScope();
         Bind<IPluginUIView, HelpWindow>().To<HelpWindow>().InSingletonScope();
         Bind<IPluginUIView, ChangelogWindow>().To<ChangelogWindow>().InSingletonScope();
 

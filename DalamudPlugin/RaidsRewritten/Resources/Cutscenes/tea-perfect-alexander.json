@@ -1,0 +1,273 @@
+{
+  "Version": 2,
+  "Name": "Perfect Alexander transformation",
+  "ReplaceOriginal": false,
+  "Duration": 38.916666666666664,
+  "HideHud": true,
+  "UseCameraTrack": true,
+  "Actors": [
+    {
+      "Rotation": 0,
+      "End": 38.916666666666664,
+      "Scale": 0.45,
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Id": "brute-justice",
+      "Model": 1357,
+      "Start": 0
+    },
+    {
+      "Rotation": 0,
+      "End": 38.916666666666664,
+      "Scale": 0.85,
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Id": "cruise-chaser",
+      "Model": 1605,
+      "Start": 0
+    },
+    {
+      "Rotation": 0,
+      "End": 38.916666666666664,
+      "Scale": 0.9,
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Id": "alexander-prime",
+      "Model": 2782,
+      "Start": 0
+    },
+    {
+      "Rotation": 0,
+      "End": 38.916666666666664,
+      "Scale": 0.9,
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Id": "perfect-alexander",
+      "Model": 2784,
+      "Start": 0
+    }
+  ],
+  "Animations": [
+    {
+      "Time": 0,
+      "Timeline": 4566,
+      "Actor": "brute-justice"
+    },
+    {
+      "Time": 0,
+      "Timeline": 4561,
+      "Actor": "cruise-chaser"
+    },
+    {
+      "Time": 0,
+      "Timeline": 4561,
+      "Actor": "alexander-prime"
+    },
+    {
+      "Time": 0,
+      "Timeline": 4561,
+      "Actor": "perfect-alexander"
+    }
+  ],
+  "Effects": [
+    {
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Time": 0.0,
+      "End": 38.916666666666664,
+      "Path": "vfx/monster/m0597/eff/m0597show_sp01c0c.avfx",
+      "Actor": "alexander-prime"
+    },
+    {
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Time": 4.5,
+      "End": 38.916666666666664,
+      "Path": "vfx/monster/m0300/eff/m0300show_sp06c0c.avfx",
+      "Actor": "brute-justice"
+    },
+    {
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Time": 15.0,
+      "End": 38.916666666666664,
+      "Path": "vfx/monster/m0597/eff/m0597show_sp01c1c.avfx",
+      "Actor": "alexander-prime"
+    },
+    {
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Time": 23.166666666666668,
+      "End": 38.916666666666664,
+      "Path": "vfx/monster/m0360/eff/m0360_show_sp01c0c.avfx",
+      "Actor": "cruise-chaser"
+    },
+    {
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Time": 30.233333333333334,
+      "End": 38.916666666666664,
+      "Path": "vfx/monster/m0598/eff/m0598show_sp01c3c.avfx",
+      "Actor": "perfect-alexander"
+    },
+    {
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Time": 30.233333333333334,
+      "End": 38.916666666666664,
+      "Path": "vfx/monster/m0598/eff/m0598show_sp01c2c.avfx",
+      "Actor": "perfect-alexander"
+    },
+    {
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Time": 34.0,
+      "End": 38.916666666666664,
+      "Path": "vfx/monster/m0598/eff/m0598show_sp01c0c.avfx",
+      "Actor": "perfect-alexander"
+    },
+    {
+      "Position": {
+        "Y": 0,
+        "Z": 100,
+        "X": 100
+      },
+      "Time": 35.166666666666664,
+      "End": 38.916666666666664,
+      "Path": "vfx/monster/m0598/eff/m0598show_sp01c1c.avfx",
+      "Actor": "perfect-alexander"
+    }
+  ],
+  "Arena": [
+    {
+      "Time": 0,
+      "Timeline": 1,
+      "Instance": 8097137,
+      "Weather": 71
+    },
+    {
+      "Time": 30.233333333333334,
+      "Timeline": 2,
+      "Instance": 8097137,
+      "Weather": 132
+    },
+    {
+      "Time": 30.233333333333334,
+      "Timeline": 0,
+      "Instance": 8126427,
+      "Weather": -1
+    },
+    {
+      "Time": 30.233333333333334,
+      "Timeline": 0,
+      "Instance": 8151230,
+      "Weather": -1
+    }
+  ],
+  "Music": [
+    {
+      "Bgm": 726,
+      "Time": 0
+    }
+  ],
+  "Camera": [
+    {
+      "Time": 0,
+      "Position": {
+        "Y": 12,
+        "Z": 124.0,
+        "X": 100.0
+      },
+      "Target": {
+        "Y": 4,
+        "Z": 100,
+        "X": 100
+      }
+    },
+    {
+      "Time": 10,
+      "Position": {
+        "Y": 12,
+        "Z": 112.0,
+        "X": 120.78460969082653
+      },
+      "Target": {
+        "Y": 4,
+        "Z": 100,
+        "X": 100
+      }
+    },
+    {
+      "Time": 20,
+      "Position": {
+        "Y": 12,
+        "Z": 88.0,
+        "X": 120.78460969082653
+      },
+      "Target": {
+        "Y": 4,
+        "Z": 100,
+        "X": 100
+      }
+    },
+    {
+      "Time": 30,
+      "Position": {
+        "Y": 12,
+        "Z": 76.0,
+        "X": 100.00000000000001
+      },
+      "Target": {
+        "Y": 4,
+        "Z": 100,
+        "X": 100
+      }
+    },
+    {
+      "Time": 38.916666666666664,
+      "Position": {
+        "Y": 12,
+        "Z": 85.7242531179678,
+        "X": 80.7074353451868
+      },
+      "Target": {
+        "Y": 4,
+        "Z": 100,
+        "X": 100
+      }
+    }
+  ]
+}

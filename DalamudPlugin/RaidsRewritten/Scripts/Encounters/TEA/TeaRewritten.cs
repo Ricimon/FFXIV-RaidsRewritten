@@ -2,8 +2,10 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
+using RaidsRewritten.Interop;
 using RaidsRewritten.Network;
 using RaidsRewritten.UI.Util;
+using RaidsRewritten.UI.View;
 using RaidsRewritten.Utility;
 
 namespace RaidsRewritten.Scripts.Encounters.TEA;
@@ -41,19 +43,23 @@ public class TeaRewritten : IEncounter
     private readonly Configuration configuration;
     private readonly NetworkClient networkClient;
     private readonly NetworkClientUi networkClientUi;
+    private readonly PerfectAlexanderCutscenePreview cutscenePreview;
+    private readonly CutsceneEditorWindow sceneEditor;
 
     private readonly List<Mechanic> mechanics = [];
     private readonly Dictionary<string, bool> defaultBoolSettings;
     private readonly Dictionary<string, int> defaultIntSettings;
     private readonly HashSet<string> networkedMechanics;
 
-    public TeaRewritten(Mechanic.Factory mechanicFactory, DalamudServices dalamud, Configuration configuration, NetworkClient networkClient, NetworkClientUi networkClientUi)
+    public TeaRewritten(Mechanic.Factory mechanicFactory, DalamudServices dalamud, Configuration configuration, NetworkClient networkClient, NetworkClientUi networkClientUi, PerfectAlexanderCutscenePreview cutscenePreview, CutsceneEditorWindow sceneEditor)
     {
         this.mechanicFactory = mechanicFactory;
         this.dalamud = dalamud;
         this.configuration = configuration;
         this.networkClient = networkClient;
         this.networkClientUi = networkClientUi;
+        this.cutscenePreview = cutscenePreview;
+        this.sceneEditor = sceneEditor;
 
         this.defaultBoolSettings = new()
         {
@@ -240,6 +246,26 @@ public class TeaRewritten : IEncounter
 #if DEBUG
         debug = true;
 #endif
+        if (ImGui.Button("Open cutscene editor")) { sceneEditor.Visible = true; }
+        if (cutscenePreview.IsActive)
+        {
+            if (ImGui.Button("Stop cutscene preview")) { cutscenePreview.RequestStop(); }
+        }
+        else
+        {
+            if (ImGui.Button("Preview Perfect Alexander transformation (experimental)")) { cutscenePreview.RequestTransformationPreview(); }
+            if (ImGui.Button("Preview TEA introduction")) { cutscenePreview.RequestPreview(); }
+        }
+        ImGui.TextWrapped("Preview from an inn room with Hyperborea loaded and its exploration session off. Press Esc or use /rr stoppreview to stop and return. Press Shift+Esc if the HUD stays hidden after returning.");
+        if (ImGui.Button("Clear stuck loading overlay")) { cutscenePreview.RequestClearLoading(); }
+        if (cutscenePreview.Status.Length > 0) { ImGui.TextWrapped(cutscenePreview.Status); }
+
+        var arenaPan = configuration.GetEncounterSetting(PerfectAlexanderCameraOverride.SettingKey, false);
+        if (ImGui.Checkbox("Pan around arena during Perfect Alexander cutscene", ref arenaPan))
+        {
+            configuration.EncounterSettings[PerfectAlexanderCameraOverride.SettingKey] = arenaPan.ToString();
+            configuration.Save();
+        }
 
         networkClientUi.DrawConfig();
         ImGui.Spacing();

@@ -37,6 +37,8 @@ public sealed class EncounterManager(
 {
     public IEncounter[] Encounters => encounters;
     public IEncounter? ActiveEncounter { get; private set; }
+    public IEncounter? ForcedEncounter { get; private set; }
+    public bool IsEncounterOverridden => this.ForcedEncounter != null;
     public bool InCombat => inCombat ?? false;
 
     public event Action? EncounterLoaded;
@@ -77,23 +79,28 @@ public sealed class EncounterManager(
 
     public void ForceActivateEncounter(IEncounter? encounter)
     {
-        ActiveEncounter?.Unload();
-        statusPartyListProcessor.Reset();
-
-        if (encounter != null)
-        {
-            ActiveEncounter = encounter;
-            encounter.RefreshMechanics();
-            logger.Info("Force-activated encounter: {0}", encounter.Name);
-            if (!configuration.EverythingDisabled)
-            {
-                moodlesIPC.CheckMoodles();
-                EncounterLoaded?.Invoke();
-            }
-        }
-        else
+        this.ForcedEncounter = encounter;
+        if (encounter == null)
         {
             OnTerritoryChanged(dalamud.ClientState.TerritoryType);
+            return;
+        }
+
+        this.SetActiveEncounter(encounter, "Force-activated encounter: {0}");
+    }
+
+    private void SetActiveEncounter(IEncounter encounter, string logMessage)
+    {
+        this.ActiveEncounter?.Unload();
+        statusPartyListProcessor.Reset();
+
+        this.ActiveEncounter = encounter;
+        encounter.RefreshMechanics();
+        logger.Info(logMessage, encounter.Name);
+        if (!configuration.EverythingDisabled)
+        {
+            moodlesIPC.CheckMoodles();
+            EncounterLoaded?.Invoke();
         }
     }
 
@@ -109,23 +116,21 @@ public sealed class EncounterManager(
 
     private void OnTerritoryChanged(uint obj)
     {
-        ActiveEncounter?.Unload();
-        statusPartyListProcessor.Reset();
+        if (this.ForcedEncounter != null)
+        {
+            this.SetActiveEncounter(this.ForcedEncounter, "Active encounter overridden to {0}");
+            return;
+        }
 
         if (this.encounterMap.TryGetValue(obj, out var encounter))
         {
-            ActiveEncounter = encounter;
-            encounter.RefreshMechanics();
-            logger.Info("Active encounter set to {0}", encounter.Name);
-            if (!configuration.EverythingDisabled)
-            {
-                moodlesIPC.CheckMoodles();
-                EncounterLoaded?.Invoke();
-            }
+            this.SetActiveEncounter(encounter, "Active encounter set to {0}");
         }
         else
         {
+            ActiveEncounter?.Unload();
             ActiveEncounter = null;
+            statusPartyListProcessor.Reset();
             networkClient.DisconnectAsync().SafeFireAndForget();
         }
     }

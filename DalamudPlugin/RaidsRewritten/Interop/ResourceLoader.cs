@@ -16,7 +16,10 @@ namespace RaidsRewritten.Interop;
 public unsafe sealed partial class ResourceLoader : IDisposable
 {
     public const string ReadFileSig = "48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 41 54 41 55 41 56 41 57 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 48 63 42";
-    public const string ReadSqpackSig = "40 56 41 56 48 83 EC ?? 0F BE 02";
+    // FileThread.ReadSqPack, not the generic DoFileJob dispatcher.
+    public const string ReadSqpackSig = "44 88 4C 24 ?? 44 89 44 24 ?? 53 56";
+    public const string GetResourceSyncSig = "E8 ?? ?? ?? ?? 48 8B C8 8B C3 F0 0F C0 81";
+    public const string GetResourceAsyncSig = "E8 ?? ?? ?? 00 48 8B D8 EB ?? F0 FF 83 ?? ?? 00 00";
 
     public const string StaticVfxRunSig = "E8 ?? ?? ?? ?? B0 02 EB 02";
     public const string StaticVfxRemoveSig = "40 53 48 83 EC 20 48 8B D9 48 8B 89 ?? ?? ?? ?? 48 85 C9 74 28 33 D2 E8 ?? ?? ?? ?? 48 8B 8B ?? ?? ?? ?? 48 85 C9";
