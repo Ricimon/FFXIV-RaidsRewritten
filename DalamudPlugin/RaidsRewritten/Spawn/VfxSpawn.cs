@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Dalamud.Game.ClientState.Objects.Types;
+using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using RaidsRewritten.Interop;
 using RaidsRewritten.Interop.Structs.Vfx;
 using RaidsRewritten.Log;
@@ -71,6 +72,9 @@ public unsafe sealed class VfxSpawn : IDisposable
     }
 
     public ActorVfx SpawnActorVfx(string path, IGameObject caster, IGameObject target)
+        => SpawnActorVfx(path, (GameObject*)caster.Address, (GameObject*)target.Address);
+
+    public ActorVfx SpawnActorVfx(string path, GameObject* caster, GameObject* target)
     {
         var vfx = new ActorVfx(resourceLoader, path);
         vfx.Create(caster, target);
