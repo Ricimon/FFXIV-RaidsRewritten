@@ -39,6 +39,7 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
     private PropertyInfo interactionEnabled = null!;
     private uint originalTerritory;
     private Vector3 originalPosition;
+    private float originalRotation;
     private byte? originalWeather;
     private (uint SceneId, ushort BgmId, float Volume, BGMSystem.PlayState PlayState, BGMSystem.SituationKind Situation)[]? savedBgm;
     private bool savedLastingBgm;
@@ -139,9 +140,15 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
             throw new InvalidOperationException("Wait for the inn room to finish loading.");
         }
 
-        originalPosition = dalamud.ObjectTable.LocalPlayer!.Position;
+        var player = dalamud.ObjectTable.LocalPlayer ?? throw new InvalidOperationException("The local player is not available.");
+        originalPosition = player.Position;
+        originalRotation = player.Rotation;
         var snapshot = Activator.CreateInstance(assembly.GetType("Hyperborea.SavedZoneState", true)!, originalTerritory, originalPosition);
-        savedPosition.SetValue(null, originalPosition);
+        var positionType = Nullable.GetUnderlyingType(savedPosition.FieldType)
+            ?? throw new InvalidOperationException("Hyperborea's saved position type is incompatible.");
+        var positionAndRotation = Activator.CreateInstance(positionType, originalPosition, originalRotation)
+            ?? throw new InvalidOperationException("Could not create Hyperborea's saved position.");
+        savedPosition.SetValue(null, positionAndRotation);
         savedZone.SetValue(null, snapshot);
         OwnsSession = true;
         enabled.SetValue(plugin, true);
@@ -180,6 +187,7 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
 
         var obj = (FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)player.Address;
         obj->SetPosition(originalPosition.X, originalPosition.Y, originalPosition.Z);
+        obj->SetRotation(originalRotation);
 
         RestoreBgm();
 
