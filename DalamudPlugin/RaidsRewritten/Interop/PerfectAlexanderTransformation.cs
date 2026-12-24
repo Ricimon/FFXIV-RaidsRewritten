@@ -164,11 +164,11 @@ public unsafe sealed class PerfectAlexanderTransformation(DalamudServices dalamu
         {
             var cue = effectCues[nextEffect++];
             if (cue.End <= time) { continue; }
-            var actor = cue.Actor.Length == 0 ? 0 : (nint)GetActor(actors[cue.Actor]);
-            var effect = actor == 0 ? (BaseVfx)vfxSpawn.SpawnStaticVfx(cue.Path, cue.Position, 0) : vfxSpawn.SpawnActorVfx(cue.Path, actor, actor);
+            var actor = cue.Actor.Length == 0 ? null : (GameObject*)GetActor(actors[cue.Actor]);
+            var effect = actor == null ? (BaseVfx)vfxSpawn.SpawnStaticVfx(cue.Path, cue.Position, 0) : vfxSpawn.SpawnActorVfx(cue.Path, actor, actor);
             if (cue.Path is GoldPulsePath or "vfx/monster/m0598/eff/m0598show_sp01c1c.avfx")
             {
-                logger?.Info($"Perfect Alexander reveal VFX: {cue.Path}, cue {cue.Time:F2}s, spawned at {time:F2}s, binding '{cue.Actor}', handle acquired: {effect.GetVfxPointer() != 0}.");
+                logger?.Info($"Perfect Alexander reveal VFX: {cue.Path}, cue {cue.Time:F2}s, spawned at {time:F2}s, binding '{cue.Actor}', handle acquired: {effect.GetAddress() != 0}.");
             }
             effects.Add((effect, cue.End));
         }
