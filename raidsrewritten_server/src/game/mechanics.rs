@@ -36,6 +36,8 @@ pub mod m1051_tea_apocalyptic_ray_spreads;
 pub mod m1052_tea_jwave_spread;
 #[path = "mechanics/1053-tea_wormhole_super_jump.rs"]
 pub mod m1053_tea_wormhole_super_jump;
+#[path = "mechanics/1054-tea_super_jump_crystal.rs"]
+pub mod m1054_tea_super_jump_crystal;
 #[path = "mechanics/1060-tea_screwdriver_target.rs"]
 pub mod m1060_tea_screwdriver_target;
 #[path = "mechanics/1070-tea_light_dark_towers.rs"]
@@ -81,6 +83,7 @@ pub fn create_mechanic(
         1051 => Some(m1051_tea_apocalyptic_ray_spreads::create_mechanic),
         1052 => Some(m1052_tea_jwave_spread::create_mechanic),
         1053 => Some(m1053_tea_wormhole_super_jump::create_mechanic),
+        1054 => Some(m1054_tea_super_jump_crystal::create_mechanic),
         1060 => Some(m1060_tea_screwdriver_target::create_mechanic),
         1070 => Some(m1070_tea_light_dark_towers::create_mechanic),
         1080 => Some(m1080_tea_animal_tower::create_mechanic),
@@ -153,6 +156,7 @@ pub fn create_systems(world: &World) {
     m1051_tea_apocalyptic_ray_spreads::create_systems(world);
     m1052_tea_jwave_spread::create_systems(world);
     m1053_tea_wormhole_super_jump::create_systems(world);
+    m1054_tea_super_jump_crystal::create_systems(world);
     m1060_tea_screwdriver_target::create_systems(world);
     m1070_tea_light_dark_towers::create_systems(world);
     m1080_tea_animal_tower::create_systems(world);
