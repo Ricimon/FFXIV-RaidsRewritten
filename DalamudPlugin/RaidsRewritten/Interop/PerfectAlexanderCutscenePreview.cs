@@ -24,9 +24,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
 {
     // Cutscene sheet row 2225 is TEA's introduction, not the Perfect Alexander
     // transformation. The transformation uses the shared scene player instead.
-    // Use the client's complete replay controller, not its scheduler alone:
-    // replay update dismisses NowLoading before playback and restores actor/UI state.
-    // Verified against client 2026.10.16.0000.0000.
+    // Use the client's complete replay controller, not just the scheduler
     private int* replay;
     private delegate* unmanaged<int*, uint, void> startReplay;
     private delegate* unmanaged<int*, uint, void> cancelReplay;
@@ -36,7 +34,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
     private readonly Stopwatch transitionTimer = new();
     private const float FadeSeconds = 0.4f;
     private bool? automaticUiHideWasDisabled;
-    private readonly HyperboreaPreviewScene scene = new(dalamud, logger);
+    private HyperboreaPreviewScene? scene;
     private CutsceneDefinition? requestedScene;
     private enum PreviewState { Idle, LoadingArena, LoadingCutscene, LoadingTransformation, Playing, Stopping, FadingOut, Returning, FadingIn }
     private PreviewState state;
@@ -45,8 +43,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
     private bool clearLoadingRequested;
     private bool cutscenePrepared;
     private bool disposing;
-    private bool? uiWasVisible;
-    private bool hudRecoveryAvailable;
+    private readonly CutsceneHud hud = new(logger);
     private bool escapeWasDown;
     private bool returnOverlayCleared;
     private bool transformationPreview;
@@ -86,10 +83,14 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
         if (disposing) { return; }
         disposing = true;
         EndTransition();
+        // Native stopping is asynchronous
         Stop();
-        // Native stopping is asynchronous. Keep pumping cleanup before reverting
-        // the map, including when the plugin is unloaded during playback.
-        if (!IsActive) { dalamud.Framework.Update -= OnFrameworkUpdate; }
+    }
+
+    private void DisposeScene()
+    {
+        scene?.Dispose();
+        scene = null;
     }
 
     private bool CanPreview => !configuration.EverythingDisabled
@@ -114,10 +115,10 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
         {
             transformation.Stop();
             EndTransition();
-            RestoreUi();
-            uiWasVisible = null;
-            hudRecoveryAvailable = false;
-            scene.ReleaseOnLogout();
+            hud.Restore();
+            hud.Reset();
+            scene?.ReleaseOnLogout();
+            DisposeScene();
             cutscenePrepared = false;
             IsActive = false;
             state = PreviewState.Idle;
@@ -126,12 +127,27 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             return;
         }
 
+        if (!dalamud.ClientState.IsLoggedIn) { hud.Reset(); }
+        else if (!IsActive) { hud.Update(); }
+        if (scene is { OwnsSession: true, IsCurrent: false })
+        {
+            // The new plugin has no saved zone or hooks belonging to this preview.
+            DisposeScene();
+            EndTransition();
+            if (state is PreviewState.FadingOut or PreviewState.Returning) { BeginReturn(); }
+            else { Stop(); }
+            Status = "Hyperborea unloaded during preview. Return to the inn could not be verified. Restart the game before continuing.";
+            logger.Error(Status);
+            dalamud.ChatGui.Print($"[RaidsRewritten] {Status}");
+            return;
+        }
+
         var escapeDown = dalamud.KeyState[VirtualKey.ESCAPE];
         var escapePressed = escapeDown && !escapeWasDown;
         escapeWasDown = escapeDown;
-        var hud = RaptureAtkModule.Instance();
-        var recoverHiddenHud = escapePressed && hud != null && !hud->IsUiVisible
-            && (hudRecoveryAvailable || (GenericHelpers.IsKeyPressed((int)VirtualKey.SHIFT)
+        var ui = RaptureAtkModule.Instance();
+        var recoverHiddenHud = escapePressed && ui != null && !ui->IsUiVisible
+            && (hud.RecoveryAvailable || (GenericHelpers.IsKeyPressed((int)VirtualKey.SHIFT)
                 && CanClearLoadingScreen && IsScreenReady()));
         if (stopRequested || (escapePressed && IsActive) || recoverHiddenHud)
         {
@@ -147,7 +163,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             stopRequested = requested = false;
             // Explicit recovery must also work after a failed preview or reload,
             // when there is no saved HUD state left to restore.
-            uiWasVisible = true;
+            hud.RequestShow();
             Stop();
             return;
         }
@@ -163,8 +179,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             {
                 // Zone/native cleanup can hide the HUD after the map is ready.
                 // Keep the snapshot until the final fade has actually finished.
-                RestoreUi();
-                uiWasVisible = null;
+                hud.Finish();
                 EndTransition();
                 state = PreviewState.Idle;
                 IsActive = false;
@@ -190,7 +205,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             return;
         }
 
-        if (state == PreviewState.Returning)
+        if (state == PreviewState.Returning && scene != null)
         {
             try
             {
@@ -210,21 +225,28 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
                 if (IsScreenReady() && CanClearLoadingScreen && scene.TryFinishReturn())
                 {
                     if (transformationPreview) { transformation.RestoreCamera(); }
-                    RestoreUi();
+                    hud.Restore();
                     state = PreviewState.FadingIn;
+                    DisposeScene();
                     transitionTimer.Restart();
                     Status = "Returned to the inn room. Fading in...";
                     logger.Info("Perfect Alexander preview: inn restored; isolation released.");
                 }
                 else if (timer.Elapsed.TotalSeconds > 30)
                 {
-                    if (IsTransitioning) { EndTransition(); RestoreUi(); }
+                    if (IsTransitioning) {
+                        EndTransition();
+                        hud.Restore();
+                    }
                     Status = "Return or loading overlay stalled. Hyperborea remains enabled; restart the game if the screen stays black.";
                 }
             }
             catch (Exception e)
             {
-                if (IsTransitioning) { EndTransition(); RestoreUi(); }
+                if (IsTransitioning) {
+                    EndTransition();
+                    hud.Restore(); 
+                }
                 Status = "Return failed. Hyperborea remains enabled; use its Revert control.";
                 logger.Error($"Preview restoration failed: {e}");
             }
@@ -235,7 +257,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
 
         if (IsActive && (configuration.EverythingDisabled
             || dalamud.Condition[ConditionFlag.InCombat]
-            || !scene.IsIsolated || timer.Elapsed.TotalSeconds > 90))
+            || scene?.FiltersEnabled != true || timer.Elapsed.TotalSeconds > 90))
         {
             stopRequested = false;
             requested = false;
@@ -275,8 +297,8 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
                 }
                 // Loading the arena can hide the HUD before playback starts.
                 // Restore the inn's state, not the loading transition's state.
-                var ui = RaptureAtkModule.Instance();
-                uiWasVisible = ui == null ? null : ui->IsUiVisible;
+                hud.Capture();
+                scene = new(dalamud, logger);
                 scene.Begin();
                 IsActive = true;
                 state = PreviewState.LoadingArena;
@@ -286,12 +308,15 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             }
             catch (Exception e)
             {
-                if (scene.OwnsSession)
+                if (scene?.OwnsSession == true)
                 {
                     IsActive = true;
                     Stop();
                 }
-                else { uiWasVisible = null; }
+                else {
+                    hud.Reset();
+                    DisposeScene();
+                }
                 Status = (e.InnerException ?? e).Message;
                 logger.Error($"Perfect Alexander preview initialization failed: {e}");
                 startReplay = null;
@@ -368,7 +393,9 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
                     if (!transformation.TryPlay()) { return; }
                     state = PreviewState.Playing;
                     originalCameraObserved = false;
-                    HideUi();
+                    if (transformation.Scene!.HideHud) {
+                        hud.Hide();
+                    }
                     timer.Restart();
                     Status = $"Playing {transformation.Scene!.Name}.";
                     logger.Info($"Cutscene preview: {transformation.Scene.Name} started ({transformation.Scene.Duration:F2}s).");
@@ -409,7 +436,6 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             }
             if (*replay != 4) { return; }
             state = PreviewState.Playing;
-            HideUi();
             timer.Restart();
             Status = "Playing TEA introduction preview (experimental).";
             logger.Info($"Perfect Alexander preview: client replay entered playback; screen ready: {IsScreenReady()}.");
@@ -423,7 +449,10 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
 
     private void Stop()
     {
-        RestoreUi();
+        // Native replay owns its UI until its asynchronous cleanup finishes
+        if (!cutscenePrepared) {
+            hud.Restore();
+        }
         if (state is PreviewState.Stopping or PreviewState.FadingOut or PreviewState.Returning or PreviewState.FadingIn) { return; }
         transformation.Stop();
         if (cutscenePrepared && cancelReplay != null)
@@ -462,23 +491,6 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
 
     private bool IsScreenReady() => !IsVisible("NowLoading") && !IsVisible("FadeMiddle") && !IsVisible("FadeBack");
 
-    private void HideUi()
-    {
-        if (transformationPreview && transformation.Scene?.HideHud == false) { return; }
-        hudRecoveryAvailable = true;
-        var ui = RaptureAtkModule.Instance();
-        if (ui == null) { return; }
-        uiWasVisible ??= ui->IsUiVisible;
-        if (ui->IsUiVisible) { ui->IsUiVisible = false; }
-    }
-
-    private void RestoreUi()
-    {
-        var ui = RaptureAtkModule.Instance();
-        // The native setter can flip the HUD when called with its current visibility.
-        if (uiWasVisible is bool visible && ui != null && ui->IsUiVisible != visible) { ui->IsUiVisible = visible; }
-    }
-
     private string ClearLoadingScreen()
     {
         if (!CanClearLoadingScreen)
@@ -509,7 +521,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
         && dalamud.ObjectTable.LocalPlayer != null
         && state is PreviewState.Idle or PreviewState.Returning
         && HyperboreaPreviewScene.IsLayoutReady(dalamud.ClientState.TerritoryType)
-        && (state != PreviewState.Returning || scene.IsOriginalLayoutReady)
+        && (state != PreviewState.Returning || scene?.IsOriginalLayoutReady == true)
         && !dalamud.Condition[ConditionFlag.BetweenAreas]
         && !dalamud.Condition[ConditionFlag.BetweenAreas51]
         && !dalamud.Condition[ConditionFlag.OccupiedInCutSceneEvent]
@@ -541,11 +553,9 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
 
     private void BeginReturn()
     {
-        // Native replay cleanup can also change HUD visibility. Reapply the saved
-        // state after it finishes, even if Stop already restored it for recovery.
-        RestoreUi();
-        if (scene.OwnsSession)
+        if (scene?.OwnsSession == true)
         {
+            hud.Restore();
             if (disposing) { LoadReturnScene(); }
             else
             {
@@ -558,10 +568,14 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
         }
         else
         {
-            uiWasVisible = null;
+            DisposeScene();
+            hud.Finish();
             IsActive = false;
             state = PreviewState.Idle;
             timer.Reset();
+            if (disposing) {
+                dalamud.Framework.Update -= OnFrameworkUpdate;
+            }
         }
     }
 
@@ -571,7 +585,11 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
         returnOverlayCleared = false;
         timer.Restart();
         Status = "Returning to the inn room...";
-        try { scene.BeginReturn(); }
+        try
+        {
+            if (scene == null) { throw new InvalidOperationException("The preview session is missing."); }
+            scene.BeginReturn();
+        }
         catch (Exception e)
         {
             EndTransition();

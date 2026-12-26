@@ -30,8 +30,7 @@ public unsafe sealed class PerfectAlexanderEncounterReplacement(
     private readonly Stopwatch loading = new();
     private CutsceneDefinition? revision;
     private bool ownsPlayer, ready, played, replaced, failed, escapeWasDown;
-    private bool? hudWasVisible;
-    private bool hudRecoveryAvailable;
+    private readonly CutsceneHud hud = new(logger);
     public bool IsActive { get; private set; }
     public string Status { get; private set; } = "No published replacement armed.";
     public static bool IsOriginalShow(uint baseId, ushort timeline) =>
@@ -49,7 +48,7 @@ public unsafe sealed class PerfectAlexanderEncounterReplacement(
     {
         // Explicit cancellation is also a HUD recovery action, regardless of
         // whether the game had already hidden it before our scene started.
-        hudWasVisible = true;
+        hud.RequestShow();
         Stop(); played = true;
     }
 
@@ -61,13 +60,15 @@ public unsafe sealed class PerfectAlexanderEncounterReplacement(
     {
         var escape = dalamud.KeyState[VirtualKey.ESCAPE];
         var cancel = escape && !escapeWasDown; escapeWasDown = escape;
-        var hud = RaptureAtkModule.Instance();
-        if (cancel && (IsActive || (hudRecoveryAvailable && hud != null && !hud->IsUiVisible))) { RequestStop(); return; }
+        var ui = RaptureAtkModule.Instance();
+        if (cancel && (IsActive || (hud.RecoveryAvailable && ui != null && !ui->IsUiVisible))) { RequestStop(); return; }
         if (!Enabled)
         {
             Stop(); played = replaced = failed = false; revision = null;
+            hud.Reset();
             return;
         }
+        hud.Update();
         if (!IsActive && played && dalamud.ObjectTable.OfType<IBattleChara>().Any(a => a.BaseId == 0x2C53 && a.CurrentHp > 1))
         { played = replaced = failed = false; }
         try
@@ -105,9 +106,7 @@ public unsafe sealed class PerfectAlexanderEncounterReplacement(
                     if (player.TryPlay())
                     {
                         IsActive = played = replaced = true;
-                        var ui = RaptureAtkModule.Instance();
-                        hudWasVisible = ui == null ? null : ui->IsUiVisible;
-                        if (player.Scene!.HideHud && ui != null) { hudRecoveryAvailable = true; ui->IsUiVisible = false; }
+                        if (player.Scene!.HideHud) { hud.Capture(); hud.Hide(); }
                         HideOriginalActors();
                         Status = "Playing published encounter replacement.";
                         logger.Info($"Playing published encounter cutscene: {player.Scene.Name} ({player.Scene.Duration:F2}s).");
@@ -148,9 +147,7 @@ public unsafe sealed class PerfectAlexanderEncounterReplacement(
             { ((BattleChara*)obj.Address)->Alpha = alpha; }
         }
         hidden.Clear(); ready = IsActive = false;
-        var ui = RaptureAtkModule.Instance();
-        if (hudWasVisible is bool visible && ui != null) { ui->IsUiVisible = visible; }
-        hudWasVisible = null;
+        hud.Finish();
         if (wasActive && dalamud.ClientState.TerritoryType == 887 && HyperboreaPreviewScene.IsLayoutReady(887))
         {
             // Resume the encounter's normal final phase, including after Escape.
