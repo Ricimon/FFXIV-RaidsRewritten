@@ -38,6 +38,12 @@ public class ChangelogWindow : IPluginUIView
         {
             if (child)
             {
+                ImGui.Text("v2.3.9");
+                using (var i = ImRaii.PushIndent())
+                {
+                    ImGui.TextWrapped("TEA Rewritten early access release.");
+                }
+
                 ImGui.Text("v2.0.0+");
                 using (var i = ImRaii.PushIndent())
                 {

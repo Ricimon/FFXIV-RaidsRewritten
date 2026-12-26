@@ -71,7 +71,7 @@ public class HelpWindow(DalamudServices dalamud, ILogger logger) : IPluginUIView
         ImGui.Text("---");
         ImGui.TextWrapped("A RaidsRewritten server exists to enable custom mechanics that require a single source of truth, such as spreads and stacks.");
         ImGui.TextWrapped("Server connection does not happen automatically, but is required to enable these mechanics.");
-        ImGui.TextWrapped("PRIVACY: Information sent to the server include your character's content ID, name, and coordinate position.");
+        ImGui.TextWrapped("PRIVACY: Information sent to the server include your character's initials, content ID, and coordinate position.");
         ImGui.TextWrapped("Your character's content ID is not persistently saved in any way, and the rest of your character information appears in logs solely for error diagnosis.");
         ImGui.TextWrapped("This is a passion project I've spent countless hours on. I have no intention to misuse your data.");
 
