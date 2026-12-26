@@ -15,11 +15,10 @@ namespace RaidsRewritten.Interop;
 // Hyperborea has no public IPC API. Use its installed instance's existing
 // isolation and zone restoration rather than implementing another packet filter.
 // Interface verified with Hyperborea 1.0.1.2 and https://github.com/kawaii/Hyperborea.
-public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogger logger)
+public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogger logger) : IDisposable
 {
     private const BindingFlags Fields = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
     private object? plugin;
-    private object? memory;
     private object? interaction;
     private object? sendHook;
     private object? receiveHook;
@@ -29,9 +28,7 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
     private FieldInfo savedPosition = null!;
     private FieldInfo savedZone = null!;
     private FieldInfo instance = null!;
-    private MethodInfo loadZone = null!;
     private MethodInfo revert = null!;
-    private MethodInfo enableInteraction = null!;
     private MethodInfo disableInteraction = null!;
     private PropertyInfo sendEnabled = null!;
     private PropertyInfo receiveEnabled = null!;
@@ -46,11 +43,15 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
     private bool savedContinueBgm;
     private readonly Stopwatch returnTimer = new();
     private bool cleanupQueued;
+    private bool disposed;
     public bool OwnsSession { get; private set; }
     public bool IsReturning { get; private set; }
     public bool IsOriginalLayoutReady => IsLayoutReady(originalTerritory);
 
-    public bool IsIsolated => OwnsSession && ReferenceEquals(instance.GetValue(null), plugin)
+    public bool IsCurrent => OwnsSession && ReferenceEquals(instance.GetValue(null), plugin)
+        && dalamud.PluginInterface.GetPlugin(instance.Module.Assembly)?.IsLoaded == true;
+
+    public bool FiltersEnabled => OwnsSession
         && (bool)enabled.GetValue(plugin)!
         && (bool)sendEnabled.GetValue(sendHook)!
         && (bool)receiveEnabled.GetValue(receiveHook)!
@@ -66,15 +67,18 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
 
     public void Begin()
     {
-        var assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "Hyperborea")
-            ?? throw new InvalidOperationException("Enable Hyperborea before starting the preview.");
+        ObjectDisposedException.ThrowIf(disposed, this);
+        // Unloaded plugin contexts can remain in the AppDomain until collected
+        var assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(a =>
+            a.GetName().Name == "Hyperborea" && dalamud.PluginInterface.GetPlugin(a)?.IsLoaded == true)
+            ?? throw new InvalidOperationException("Enable Hyperborea and wait for it to finish loading before previewing.");
 
         var type = assembly.GetType("Hyperborea.Hyperborea", true)!;
         var utils = assembly.GetType("Hyperborea.Utils", true)!;
         var ui = assembly.GetType("Hyperborea.Gui.UI", true)!;
 
         instance = Field(type, "P");
-        plugin = instance.GetValue(null) ?? throw new InvalidOperationException("Hyperborea is not ready.");
+        plugin = instance.GetValue(null) ?? throw new InvalidOperationException("Hyperborea is loaded but its instance is not ready. Retry after initialization.");
         enabled = Field(type, "Enabled");
 
         if ((bool)enabled.GetValue(plugin)!) {
@@ -104,7 +108,7 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
             throw new InvalidOperationException("Dismount before starting the preview.");
         }
 
-        memory = Field(type, "Memory").GetValue(plugin)!;
+        var memory = Field(type, "Memory").GetValue(plugin)!;
         var memoryType = memory.GetType();
 
         interaction = Field(memoryType, "TargetSystem_InteractWithObjectHook").GetValue(memory)!;
@@ -119,13 +123,13 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
             _ = Method(hook.GetType(), "Pause");
         }
 
-        enableInteraction = Method(interaction.GetType(), "Enable");
+        var enableInteraction = Method(interaction.GetType(), "Enable");
         disableInteraction = Method(interaction.GetType(), "Pause");
         sendEnabled = Property(sendHook.GetType(), "IsEnabled");
         receiveEnabled = Property(receiveHook.GetType(), "IsEnabled");
         messageEnabled = Property(messageHook.GetType(), "IsEnabled");
         interactionEnabled = Property(interaction.GetType(), "IsEnabled");
-        loadZone = Method(utils, "LoadZone");
+        var loadZone = Method(utils, "LoadZone");
         revert = Method(utils, "Revert");
         savedPosition = Field(ui, "SavedPos");
         savedZone = Field(ui, "SavedZoneState");
@@ -157,7 +161,7 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
         // hook whose delegate fails verification on this client; previews do not need it.
         foreach (var hook in firewallHooks) { Method(hook.GetType(), "Enable").Invoke(hook, null); }
         enableInteraction.Invoke(interaction, null);
-        if (!IsIsolated) {
+        if (!IsCurrent || !FiltersEnabled) {
             throw new InvalidOperationException("Hyperborea's packet and interaction filters did not enable.");
         }
 
@@ -171,6 +175,7 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
     public void BeginReturn()
     {
         if (!OwnsSession || IsReturning) { return; }
+        if (!IsCurrent) { throw new InvalidOperationException("Hyperborea unloaded before the preview could return."); }
         // Keep both filters enabled until the original layout has finished loading.
         revert.Invoke(null, null);
         IsReturning = true;
@@ -180,6 +185,7 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
     public bool TryFinishReturn()
     {
         if (!OwnsSession) { return true; }
+        if (!IsCurrent) { throw new InvalidOperationException("Hyperborea unloaded during the preview return."); }
         if (!IsLayoutReady(originalTerritory)) { return false; }
 
         var player = dalamud.ObjectTable.LocalPlayer;
@@ -218,7 +224,7 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
         savedBgm = null;
         originalWeather = null;
 
-        if (!OwnsSession) { return; }
+        if (!IsCurrent) { return; }
 
         disableInteraction.Invoke(interaction, null);
         foreach (var hook in firewallHooks) {
@@ -274,14 +280,22 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
         logger.Info("Perfect Alexander preview: restored pre-preview BGM layers and playback states.");
     }
 
-    public void RestoreAfterUnload()
+    public void Dispose()
     {
-        if (!OwnsSession || cleanupQueued) { return; }
+        if (disposed) { return; }
+        disposed = true;
+        if (!IsCurrent)
+        {
+            ReleaseReferences();
+            return;
+        }
 
+        // Keep the live session until the original layout can be restored
         try {
             BeginReturn();
         } catch (Exception e) {
             logger.Error($"Return through Hyperborea's Revert control: {e}");
+            ReleaseReferences();
             return;
         }
 
@@ -296,8 +310,25 @@ public unsafe sealed class HyperboreaPreviewScene(DalamudServices dalamud, ILogg
             if (!TryFinishReturn() && returnTimer.Elapsed.TotalSeconds <= 30) { return; }
             if (OwnsSession) { logger.Error("Preview return timed out. Hyperborea remains enabled; use its Revert control."); }
         } catch (Exception e) { logger.Error($"Preview return failed. Hyperborea remains enabled; use its Revert control: {e}"); }
-        dalamud.Framework.Update -= FinishReturnAfterUnload;
-        cleanupQueued = false;
+        ReleaseReferences();
+    }
+
+    private void ReleaseReferences()
+    {
+        if (cleanupQueued)
+        {
+            dalamud.Framework.Update -= FinishReturnAfterUnload;
+            cleanupQueued = false;
+        }
+
+        OwnsSession = IsReturning = false;
+        savedBgm = null;
+        // Reflection metadata also keeps Hyperborea's load context alive
+        plugin = interaction = sendHook = receiveHook = messageHook = null;
+        firewallHooks = [];
+        enabled = savedPosition = savedZone = instance = null!;
+        revert = disableInteraction = null!;
+        sendEnabled = receiveEnabled = messageEnabled = interactionEnabled = null!;
     }
 
     private static FieldInfo Field(Type type, string name) => type.GetField(name, Fields) ?? throw new MissingFieldException(type.FullName, name);

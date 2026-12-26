@@ -18,6 +18,7 @@ animation clips. Track times are seconds; camera keys interpolate linearly.
 4. **Preview draft in TEA** uses the inn-only Hyperborea preview and a copy of the
    current draft. Editing while it plays affects the next preview. Disable
    **Hide HUD** to keep the editor visible. Escape or `/rr stoppreview` stops it.
+   If the HUD stays hidden after returning, use Shift+Escape or `/rr stoppreview`. Hyperborea can be reloaded between previews. Wait for the return to the inn to finish first: a new instance cannot restore the previous instance's zone.
 
 The scene duration is capped at the existing encounter transition (~38.917s).
 Replacing the visuals cannot delay the server's combat timeline.

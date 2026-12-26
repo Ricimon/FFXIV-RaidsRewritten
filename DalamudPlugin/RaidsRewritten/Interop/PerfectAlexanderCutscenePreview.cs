@@ -209,9 +209,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
         {
             try
             {
-                // Layout readiness alone does not dismiss the cutscene's fade.
-                // Recover our completed return once, without toggling HUD state
-                // on every frame or dismissing a real zone transition.
+                // Layout readiness alone does not dismiss the cutscene's fade
                 if (!returnOverlayCleared && !IsScreenReady() && scene.IsOriginalLayoutReady
                     && CanClearLoadingScreen && replay != null && *replay == 0)
                 {
@@ -295,8 +293,8 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
                     Status = "Wait for the current cutscene replay to finish.";
                     return;
                 }
-                // Loading the arena can hide the HUD before playback starts.
-                // Restore the inn's state, not the loading transition's state.
+                // Loading the arena can hide the HUD before playback starts
+                // so we should restore the inn's state, not the loading transition's state
                 hud.Capture();
                 scene = new(dalamud, logger);
                 scene.Begin();
@@ -367,8 +365,9 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
                 return;
             }
             // This encounter cutscene is not allowed by the journal's replay-row
-            // check. Prepare its known resource, then join the replay controller's
-            // resource-wait state; its normal UI/playback/cleanup still run.
+            // check
+            // Prepare its known resource, then join the replay controller's
+            // resource-wait state
             ((Utf8String*)((byte*)replay + 8))->SetString(Path);
             replay[1] = 2225;
             *replay = 2;
@@ -405,7 +404,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
                     if (!originalCameraObserved && transformation.Scene is { UseCameraTrack: false })
                     {
                         var cameras = CameraManager.Instance();
-                        // The transformation's C168 cue drives camera 3. Camera 1 is used by CUTB playback.
+                        // The transformation's C168 cue drives camera 3, camera 1 is used by CUTB playback
                         if (cameras != null && cameras->ActiveCameraIndex == 3)
                         {
                             originalCameraObserved = true;
@@ -424,8 +423,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             }
             return;
         }
-        // Replay header: state at +0 (0 idle, 1-3 loading, 4 playing), id at +4.
-        // The game's own framework task advances it, including the loading overlay.
+        // Replay header: state at +0 (0 idle, 1-3 loading, 4 playing), id at +4
         if (state == PreviewState.LoadingCutscene)
         {
             if (*replay == 0 || timer.Elapsed.TotalSeconds > 15)
@@ -460,7 +458,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             if (*replay != 0 && replay[1] == 2225)
             {
                 // The client's cancel entry uses reason 5 and also dismisses
-                // replay loading UI and restores the actors it hid.
+                // replay loading UI and restores the actors it hid
                 cancelReplay(replay, 5);
             }
             state = PreviewState.Stopping;
@@ -482,7 +480,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             if (controller->CutsceneId != 2225) { continue; }
             // SchedulerState virtual 4 returns flags[0x11] & 1. The client sets
             // this only AFTER CutSceneController's scene/resource cleanup, whereas
-            // IsCutScenePlaying can become false before that cleanup completes.
+            // IsCutScenePlaying can become false before that cleanup completes
             var finished = (delegate* unmanaged<void*, byte>)(*(nint**)controller)[4];
             return finished(controller) != 0;
         }
@@ -505,8 +503,8 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
         InitializeReplay();
         if (*replay != 0) { return "Cannot clear the overlay while the client replay is active."; }
 
-        // Use the addon's normal hide operation. Do not change map/loading flags,
-        // destroy UI objects, or release Hyperborea isolation here.
+        // Use the addon's normal hide operation. DO NOT change map/loading flags,
+        // destroy UI objects, or release Hyperborea isolation here. Bad things happen if we don't do this.
         foreach (var name in new[] { "NowLoading", "FadeMiddle", "FadeBack" })
         {
             var addon = (AtkUnitBase*)(nint)dalamud.GameGui.GetAddonByName(name);
@@ -535,7 +533,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             "48 89 5C 24 08 57 48 83 EC 20 8B 01 8B FA 48 8B D9 85 C0");
         var cancel = dalamud.SigScanner.ScanText(
             "41 56 48 83 EC 20 83 39 04 4C 8B F1 48 89 5C 24 30 48 89 7C 24 40");
-        // LEA rcx,[replay] in CutSceneController's finish notification.
+        // LEA rcx,[replay] in CutSceneController's finish notification
         var reference = dalamud.SigScanner.ScanText(
             "44 0F B6 83 C2 01 00 00 48 8D 0D ?? ?? ?? ?? 8B D7 E8");
         prepare = (delegate* unmanaged<ScheduleManagement*, byte*, uint, byte, byte>)dalamud.SigScanner.ScanText(
