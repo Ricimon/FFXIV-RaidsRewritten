@@ -81,6 +81,7 @@ public class PluginModule : NinjectModule
         Bind<PlayerCameraOverride>().ToSelf().WhenInjectedInto<PlayerManager>().InSingletonScope();
         Bind<ActionManagerEx>().ToSelf().WhenInjectedInto<PlayerManager>().InSingletonScope();
         Bind<HotbarManager>().ToSelf().WhenInjectedInto<PlayerManager>().InSingletonScope();
+        Bind<IDalamudHook, CutsceneCameraOverride>().To<CutsceneCameraOverride>().InSingletonScope();
 
         // Views and Presenters
         Bind<WindowSystem>().ToMethod(_ => new(PluginInitializer.Name)).InSingletonScope();
@@ -171,6 +172,7 @@ public class PluginModule : NinjectModule
         Bind<ISystem>().To<StatusSystem>();
         Bind<ISystem>().To<PartyPlayersSystem>();
         Bind<ISystem>().To<PlayerModelSystem>();
+        Bind<ISystem, Scripts.Encounters.TEA.IntroCutscene>().To<Scripts.Encounters.TEA.IntroCutscene>().InSingletonScope();
 
         // Conditions
         Bind<ISystem>().To<Condition>();

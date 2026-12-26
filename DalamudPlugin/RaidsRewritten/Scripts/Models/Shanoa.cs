@@ -38,7 +38,7 @@ public class Shanoa(ResourceLoader resourceLoader, ILogger logger) : IEntity, IS
             .Set(new Rotation())
             .Set(new UniformScale(2.0f))
             .Set(new TimelineBase(0))
-            .Set(new Component());
+            .Set(new Component(6.0f, 7.0f));
     }
 
     public void Register(World world)

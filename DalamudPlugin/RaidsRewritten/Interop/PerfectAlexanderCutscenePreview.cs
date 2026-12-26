@@ -12,6 +12,7 @@ using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using RaidsRewritten.Log;
 using RaidsRewritten.Cutscenes;
+using RaidsRewritten.Scripts.Encounters.TEA;
 
 namespace RaidsRewritten.Interop;
 
@@ -20,6 +21,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
     Configuration configuration,
     CutsceneStore sceneStore,
     PerfectAlexanderTransformation transformation,
+    IntroCutscene customIntro,
     ILogger logger) : IDalamudHook
 {
     // Cutscene sheet row 2225 is TEA's introduction, not the Perfect Alexander
@@ -398,6 +400,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
                     timer.Restart();
                     Status = $"Playing {transformation.Scene!.Name}.";
                     logger.Info($"Cutscene preview: {transformation.Scene.Name} started ({transformation.Scene.Duration:F2}s).");
+                    //OnStartPerfectAlexCutscene?.Invoke();
                 }
                 else if (state == PreviewState.Playing)
                 {
@@ -437,6 +440,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
             timer.Restart();
             Status = "Playing TEA introduction preview (experimental).";
             logger.Info($"Perfect Alexander preview: client replay entered playback; screen ready: {IsScreenReady()}.");
+            customIntro.Play();
         }
         else if (*replay == 0)
         {
@@ -447,6 +451,7 @@ public unsafe sealed class PerfectAlexanderCutscenePreview(
 
     private void Stop()
     {
+        customIntro.Reset();
         // Native replay owns its UI until its asynchronous cleanup finishes
         if (!cutscenePrepared) {
             hud.Restore();
