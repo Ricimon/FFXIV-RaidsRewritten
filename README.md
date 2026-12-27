@@ -10,8 +10,8 @@ This plugin augments existing raids with custom mechanics just for fun.
 
 ### Available fights
 
-- [UCOB Rewritten](https://youtu.be/0PvRGXtUa4k?si=07t9IPrpSh8Rfsm_) ([full fight spoilers](https://youtu.be/X6ioCfwx9nc))
-- ??? (in ~~time stasis~~ development)
+- [UCOB Rewritten](https://youtu.be/0PvRGXtUa4k) ([full fight spoilers](https://youtu.be/X6ioCfwx9nc))
+- [TEA Rewritten](https://youtu.be/_ut0PRkjEhU) (early access)
 
 ## What's happening?
 
