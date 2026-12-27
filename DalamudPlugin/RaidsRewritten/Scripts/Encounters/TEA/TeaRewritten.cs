@@ -213,6 +213,11 @@ public class TeaRewritten : IEncounter
             lightDarkTowers.RngSeed = rngSeed;
             mechanics.Add(lightDarkTowers);
         }
+
+        if (mechanics.Count > 0)
+        {
+            mechanics.Add(mechanicFactory.Create<EarlyAccessNotes>());
+        }
     }
 
     public void Unload()
