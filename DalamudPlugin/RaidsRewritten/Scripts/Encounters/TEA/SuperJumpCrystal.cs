@@ -92,7 +92,7 @@ public class SuperJumpCrystal : Mechanic
             // The fake Super Jump only tethers its target
             case (int)NetworkMechanicCommand.TeaUpdateWormholeSuperJump:
                 {
-                    if (arguments.Length < 7) { return; }
+                    if (arguments.Length < 8) { return; }
                     if (!int.TryParse(arguments[0], CultureInfo.InvariantCulture, out var phase)) { return; }
                     if (phase != (int)WormholeSuperJump.Phase.Land) { return; }
 
@@ -102,6 +102,7 @@ public class SuperJumpCrystal : Mechanic
 
             case (int)NetworkMechanicCommand.TeaTetherSuperJumpCrystal:
                 {
+                    if (arguments.Length < 2) { return; }
                     if (!BigInteger.TryParse(arguments[0], out var vfxId)) { return; }
                     var tetheredPlayers = ParseContentIds(arguments[1..]);
 
