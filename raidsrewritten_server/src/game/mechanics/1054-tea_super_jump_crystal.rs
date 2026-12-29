@@ -43,12 +43,12 @@ pub fn create_mechanic(entity: EntityView<'_>) -> EntityView<'_> {
     entity.set(SuperJumpCrystal {
         time_to_attack: 20.0,
         break_delay: 0.2,
-        effect_delay: 0.2,
-        tether_length: 5.0,
+        effect_delay: 0.5,
+        tether_length: 6.0,
         tether_height: 1.0,
         cone_length: 60.0,
         cone_degrees: 22.5,
-        stun_duration: 10.0,
+        stun_duration: 15.0,
         // The earth crystal from DMU P3
         crystal_vfx: "bg/ex2/05_zon_z3/common/vfx/eff/b3795sol01_y1.avfx".to_string(),
         cone_vfx: "vfx/monster/gimmick3/eff/n4ff_b0_g04_c0x.avfx".to_string(),
