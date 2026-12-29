@@ -21,7 +21,7 @@ namespace RaidsRewritten.Scripts.Encounters.TEA;
 public class WormholeSuperJump : Mechanic
 {
     // Keep in sync with the server
-    private enum Phase
+    public enum Phase
     {
         Spawn = 0,
         SuperJump = 1,
@@ -30,6 +30,7 @@ public class WormholeSuperJump : Mechanic
         ApocalypticRay = 4,
         Leave = 5,
         Teleport = 6,
+        Land = 7,
     }
 
     private const uint AlexanderPrimeBaseId = 0x2C53;

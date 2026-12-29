@@ -61,6 +61,7 @@ enum Phase {
     ApocalypticRay = 4,
     Leave = 5,
     Teleport = 6,
+    Land = 7,
 }
 
 const ARENA_CENTER: Vector2<f32> = Vector2::new(100.0, 100.0);
@@ -186,6 +187,7 @@ pub fn create_systems(world: &World) {
 
                     if !wormhole.landed && elapsed >= wormhole.landing_time {
                         hit_super_jump(world, &party.id, wormhole);
+                        send_update(world, &party.id, wormhole, Phase::Land);
                         wormhole.landed = true;
                     }
 
@@ -261,7 +263,7 @@ fn send_update(world: &WorldRef, party_id: &String, wormhole: &WormholeSuperJump
                         world_position_z: Some(wormhole.bj_position.y),
                         rotation: Some(wormhole.bj_rotation),
                         extra_data: Some(format!(
-                            "{},{},{},{},{},{},{}",
+                            "{},{},{},{},{},{},{},{}",
                             phase as i32,
                             wormhole.wormhole_position.x,
                             wormhole.wormhole_position.y,
@@ -269,6 +271,7 @@ fn send_update(world: &WorldRef, party_id: &String, wormhole: &WormholeSuperJump
                             wormhole.exit_wormhole_position.y,
                             wormhole.used_wormhole as i32,
                             wormhole.apocalyptic_ray_time,
+                            wormhole.target.unwrap_or_default(),
                         )),
                     },
                 );

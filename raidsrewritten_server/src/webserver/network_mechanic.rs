@@ -10,6 +10,7 @@ pub enum NetworkMechanicCommand {
     TeaUpdateShanoaNisiStatus = -1028,
     TeaUpdateNisiTower = -1029,
     TeaUpdateWormholeSuperJump = -1053,
+    TeaTetherSuperJumpCrystal = -1054,
     TeaUpdateScrewdriverState = -1060,
     TeaSpawnLightDarkTower = -1070,
     TeaPopLightDarkTower = -1071,
